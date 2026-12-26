@@ -1,39 +1,36 @@
-# GreenWave — Emergency Corridor Simulator
+# GreenWave — City Map + Emergency Corridor Prototype
 
-GreenWave is a browser-based proof of concept that compares conventional fixed-time traffic signals with a predictive ambulance signal-pre-emption controller. It is designed for the OpenVerse '26 hackathon.
+This package combines the existing fixed-timer vs GreenWave corridor simulator with a city-wide map dispatch experience.
 
-## Run locally
+## Run
 
-No build step, package manager, backend, API key, or installation is required. Open `index.html` in a modern browser (Chrome, Edge, or Firefox). For the best experience, serve the folder with any static file server.
+Open `index.html` in a modern browser, or serve this folder with any static web server. Internet access is required for map tiles, geocoding and route calculation.
 
-## Demo controls
+- Main experience: `index.html`
+- Existing A/B signal simulation: `simulator/index.html`
 
-- **Run quick demo** starts a seeded rush-hour comparison.
-- **Traffic scenario** switches between normal, rush-hour, and rainy traffic parameters.
-- **Fixed green phase** changes the baseline signal duration.
-- **Simulation speed** changes playback speed without changing simulation time steps.
-- **Pause / Resume** freezes both simulations together.
-- **New traffic** changes the deterministic seed and regenerates both traffic worlds.
-- **Commander Mode** allows signal switching by clicking junctions on the left map.
+## Main experience
 
-## How the prototype works
+1. Use the location button to request the device's current location, or type an address/place in the origin field and press Enter.
+2. Search a hospital or locality in the receiving-hospital field and select a result.
+3. Calculate the route. GreenWave requests a drivable route from the OSRM demo routing service and draws it on an OpenStreetMap map.
+4. Start movement to animate the ambulance marker along the returned route geometry.
+5. Use the traffic overlay toggle to show/hide illustrative congestion segments.
 
-1. A queue-weighted Dijkstra search selects a route across the 5 × 3 junction grid.
-2. The GreenWave controller estimates ambulance ETA to upcoming junctions.
-3. It compares ETA with amber, all-red, start-up, queue-clearance, and safety time, requesting the approach green early enough to clear the queue.
-4. After the ambulance passes, normal signal operation resumes and the controller provides a recovery green interval.
+Map clicks can also set an origin first and then a destination. The blue origin marker can be dragged to fine-tune the location.
 
-## Project structure
+## Important limitations (do not present as live operational capability)
 
-| File | Responsibility |
-| --- | --- |
-| `index.html` | Accessible dashboard structure and controls |
-| `style.css` | Responsive visual system and layout |
-| `js/data.js` | Corridor dimensions, timing constants, traffic presets |
-| `js/sim.js` | Traffic model, Dijkstra routing, signal state machine, pre-emption logic |
-| `js/draw.js` | Canvas corridor and vehicle renderer |
-| `js/app.js` | Controls, synchronized animation, telemetry and result state |
+- OpenStreetMap provides map data/tiles, not a verified live traffic feed.
+- The coloured traffic overlay is deterministic illustrative data for the demo; it is not live congestion.
+- Ambulance movement is route playback, not live GPS telemetry. True multi-device tracking needs a secure backend and a driver-side location publisher.
+- The public Nominatim service is capacity-limited: keep user-triggered searches below one request per second, do not build autocomplete or bulk lookups, and retain the ability to switch providers. OSM standard tiles are best-effort and have no SLA; follow the tile policy and use a suitable hosted tile provider for a higher-traffic deployment. The public OSRM demo service is also not a production SLA.
+- This prototype does not control real traffic signals and must not be used for real emergency dispatch or navigation.
 
-## Important limitations
+## Services
 
-This is an educational simulation, not a deployed traffic-control system. The corridor is a stylized grid rather than a surveyed Indian road network. Traffic is represented by simplified queues, vehicle arrivals are stochastic, and the results are not calibrated or validated against field data. The routing and signal controller are deterministic rule-based algorithms; this is not a trained machine-learning model. It does not connect to live CCTV, traffic feeds, ambulances, or municipal signal infrastructure. It must not be used to make real emergency-routing or signal-control decisions.
+- OpenStreetMap standard tiles and Nominatim geocoding
+- OSRM public demo routing endpoint
+- Leaflet map renderer
+
+No API keys are embedded in this prototype. Browser geolocation generally requires HTTPS or localhost and explicit user permission.

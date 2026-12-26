@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071410">
+  <meta name="description" content="GreenWave — an interactive ambulance green-corridor traffic signal simulator.">
+  <title>GreenWave — Emergency Corridor Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar"><a class="brand" href="#top" aria-label="GreenWave home"><span class="brand-mark">G<span>W</span></span><span>greenwave<small>EMERGENCY CORRIDOR SYSTEM</small></span></a><div class="top-meta"><span class="live-dot"></span> SIMULATION ENVIRONMENT <span class="top-divider"></span> OPENVERSE '26</div></header>
+  <main id="top" class="shell">
+    <section class="hero"><div class="eyebrow"><span>●</span> SMART MOBILITY / EVTSP</div><h1>Make way for<br><em>every second.</em></h1><p class="intro">A life-saving journey shouldn't get stuck at a red light. Compare conventional signal timing with GreenWave's predictive ambulance pre-emption engine.</p>
+      <div class="hero-actions"><button id="demo" class="btn btn-primary"><span>▶</span> Run quick demo</button><button id="start" class="btn btn-secondary">Launch simulation <span>↗</span></button><span class="hero-note">15 JUNCTIONS · 2 CONTROL SYSTEMS · 1 AMBULANCE</span></div>
+    </section>
+    <section class="control-panel panel"><div class="section-label"><span>01</span> CONTROL ROOM</div><div class="controls">
+      <label>TRAFFIC SCENARIO<select id="preset"><option value="normal">Normal day</option><option value="rush" selected>Rush hour</option><option value="rain">Rainy bottleneck</option></select></label>
+      <label>FIXED GREEN PHASE<input id="green" type="number" value="45" min="10" max="90" step="5"><small>SECONDS</small></label>
+      <label>SIMULATION SPEED<select id="speed"><option value="1">1× Real time</option><option value="4" selected>4× Fast</option><option value="8">8× Turbo</option></select></label>
+      <label class="toggle-wrap"><span>COMMANDER MODE<small>Control left-side signals manually</small></span><input id="commander" type="checkbox" class="toggle"><i></i></label>
+      <div class="control-buttons"><button id="pause" class="btn btn-secondary" disabled>Ⅱ Pause</button><button id="again" class="icon-btn" title="Generate new traffic" aria-label="Generate new traffic">↻</button></div>
+    </div></section>
+    <section class="race-section"><div class="section-heading"><div><div class="section-label"><span>02</span> LIVE CORRIDOR</div><h2>Two systems. Same road.</h2></div><div class="race-status" id="raceStatus"><span class="status-dot"></span> READY TO SIMULATE</div></div>
+      <div class="maps"><article class="map-card"><div class="map-head"><div><div class="map-kicker">CONTROL GROUP A</div><h3>Conventional signals</h3></div><span class="tag tag-muted">FIXED TIMER</span></div><canvas id="left" width="600" height="360" aria-label="Conventional traffic signal simulation map"></canvas><div class="map-foot"><span><i class="legend-dot ambulance"></i> Ambulance</span><span><i class="legend-dot red"></i> Red signal</span><span><i class="legend-dot green"></i> Green signal</span><b id="leftTime">0.0s</b></div></article>
+      <article class="map-card map-card-smart"><div class="map-head"><div><div class="map-kicker">CONTROL GROUP B</div><h3>GreenWave intelligence</h3></div><span class="tag tag-green"><span class="live-dot"></span> PREDICTIVE AI</span></div><canvas id="right" width="600" height="360" aria-label="GreenWave traffic signal simulation map"></canvas><div class="map-foot"><span><i class="legend-dot ambulance"></i> Ambulance</span><span><i class="legend-dot red"></i> Red signal</span><span><i class="legend-dot green"></i> Green signal</span><b id="rightTime">0.0s</b></div></article></div>
+      <p class="map-hint" id="mapHint">C = crash location <span>·</span> H = destination hospital <span>·</span> Green route = computed ambulance path</p>
+    </section>
+    <section class="metrics"><div class="metric-card metric-primary"><div class="metric-label">TIME ADVANTAGE <span>↗</span></div><div class="metric-value" id="saved">—<small>sec</small></div><p>Time saved by GreenWave</p></div><div class="metric-card"><div class="metric-label">GREENWAVE ETA</div><div class="metric-value" id="eta">—<small>sec</small></div><p>Estimated arrival time</p></div><div class="metric-card"><div class="metric-label">CROSS-TRAFFIC IMPACT</div><div class="metric-value" id="cross">—<small>sec / vehicle</small></div><p>Relative average wait change*</p></div><div class="metric-card"><div class="metric-label">JUNCTIONS CLEARED</div><div class="metric-value" id="cleared">0<small> / 7</small></div><p>GreenWave route progress</p></div></section>
+    <div class="footnote">*Indicative simulation metric, not a field-validated traffic measurement. Positive values indicate additional waiting.</div>
+    <section class="explain-grid"><article class="panel explain"><div class="section-label"><span>03</span> THE DECISION LOOP</div><h2>Green before<br>the ambulance arrives.</h2><p>GreenWave estimates arrival time, accounts for the queue ahead, and starts clearing the approach early — then restores normal signal operation after passage.</p><div class="steps"><div><b>01</b><span><strong>Predict</strong><small>Estimate ambulance ETA to each junction.</small></span></div><div><b>02</b><span><strong>Pre-clear</strong><small>Allow time for queued vehicles to move.</small></span></div><div><b>03</b><span><strong>Recover</strong><small>Restore the signal and compensate cross-traffic.</small></span></div></div></article><article class="panel insight"><div class="section-label"><span>04</span> SIMULATION OUTPUT</div><div class="insight-icon">✳</div><h3 id="resultTitle">Ready when you are.</h3><p id="result">Launch the race to see how predictive signal pre-emption changes the journey.</p><div class="insight-rule"></div><div class="insight-meta"><span>ROUTING</span><b>DIJKSTRA · QUEUE-WEIGHTED</b></div><div class="insight-meta"><span>EXECUTION</span><b>100% CLIENT-SIDE</b></div><div class="insight-meta"><span>MODEL</span><b>DETERMINISTIC RULE ENGINE</b></div></article></section>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">G<span>W</span></span><span>greenwave<small>OPENVERSE '26</small></span></a><span>AN INTERACTIVE PROOF OF CONCEPT</span><span>BUILT FOR SAFER, SMARTER ROADS.</span></footer>
+  </main>
+  <script src="js/data.js"></script><script src="js/sim.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script>
+</body></html>
