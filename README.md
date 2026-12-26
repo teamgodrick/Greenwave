@@ -1,36 +1,39 @@
-# GreenWave — City Map + Emergency Corridor Prototype
+# GreenWave Next — City Dispatch + Top-Down Corridor View
 
-This package combines the existing fixed-timer vs GreenWave corridor simulator with a city-wide map dispatch experience.
+A browser-based prototype combining city-map dispatch, road routing, ambulance route playback, and the GreenWave signal-control simulator.
 
 ## Run
 
-Open `index.html` in a modern browser, or serve this folder with any static web server. Internet access is required for map tiles, geocoding and route calculation.
+Serve this folder using a local web server (for example, VS Code Live Server) or deploy it as a static site on Vercel/Netlify. Open `index.html`. Internet access is required for map tiles, place search and route calculation. Browser geolocation requires HTTPS or localhost and user permission.
 
-- Main experience: `index.html`
-- Existing A/B signal simulation: `simulator/index.html`
+- Main dispatch experience: `index.html`
+- Fixed-timer vs GreenWave signal simulator: `simulator/index.html`
 
-## Main experience
+## Main workflow
 
-1. Use the location button to request the device's current location, or type an address/place in the origin field and press Enter.
-2. Search a hospital or locality in the receiving-hospital field and select a result.
-3. Calculate the route. GreenWave requests a drivable route from the OSRM demo routing service and draws it on an OpenStreetMap map.
-4. Start movement to animate the ambulance marker along the returned route geometry.
-5. Use the traffic overlay toggle to show/hide illustrative congestion segments.
+1. Use the location button to request device GPS, search an incident location, or click the map to set an origin.
+2. Search for a receiving hospital and select a result, or click the map to set a destination.
+3. Calculate the road route. The application requests driving directions from the OSRM demo routing endpoint and draws the returned road geometry.
+4. Start movement to animate the ambulance along the route.
+5. Toggle the top-down vehicle layer, illustrative congestion bands, or ambulance follow mode.
+6. The map HUD displays the simulated vehicle count, demo speed, route progress and remaining route junction markers.
 
-Map clicks can also set an origin first and then a destination. The blue origin marker can be dragged to fine-tune the location.
+## What the map layers mean
 
-## Important limitations (do not present as live operational capability)
+- **Road map:** OpenStreetMap road data.
+- **Recommended route:** road geometry returned by OSRM.
+- **Ambulance:** route playback marker, not a connected real ambulance.
+- **Cars, autos and buses:** top-down vehicle sprites moving along the selected route as a visual simulation.
+- **Junction markers:** indicative points along the route for demonstrating signal-priority concepts; they are not surveyed or guaranteed physical signal locations.
+- **Traffic bands:** illustrative congestion levels, not a verified live traffic feed.
 
-- OpenStreetMap provides map data/tiles, not a verified live traffic feed.
-- The coloured traffic overlay is deterministic illustrative data for the demo; it is not live congestion.
-- Ambulance movement is route playback, not live GPS telemetry. True multi-device tracking needs a secure backend and a driver-side location publisher.
-- The public Nominatim service is capacity-limited: keep user-triggered searches below one request per second, do not build autocomplete or bulk lookups, and retain the ability to switch providers. OSM standard tiles are best-effort and have no SLA; follow the tile policy and use a suitable hosted tile provider for a higher-traffic deployment. The public OSRM demo service is also not a production SLA.
-- This prototype does not control real traffic signals and must not be used for real emergency dispatch or navigation.
+## Important operational limitations
 
-## Services
+This is a hackathon demonstration, not an emergency dispatch or navigation product. It does not access municipal traffic cameras, verified real-time traffic, live ambulance telemetry, hospital capacity, or actual signal controllers. Never use the prototype to direct a real emergency response.
 
-- OpenStreetMap standard tiles and Nominatim geocoding
-- OSRM public demo routing endpoint
-- Leaflet map renderer
+Public OSM tiles, Nominatim geocoding and the OSRM demo server are community/demo services with usage policies and no production availability guarantee. For a public deployment, choose a suitable hosted map/routing provider, comply with its terms, add request throttling/caching, and provide a fallback. A real multi-device ambulance tracker would require a secure backend, authenticated driver-side location publishing, consent, access controls and reliable update delivery.
 
-No API keys are embedded in this prototype. Browser geolocation generally requires HTTPS or localhost and explicit user permission.
+## Project structure
+
+- `index.html`, `style.css`, `js/app.js`: city dispatch and map experience.
+- `simulator/`: existing A/B traffic signal simulator.
