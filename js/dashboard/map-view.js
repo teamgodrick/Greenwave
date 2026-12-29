@@ -1,9 +1,9 @@
 import { bearingAt, positionAt, segmentAt } from "./geometry.js";
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const VEHICLE_COUNT = 24;
-const VEHICLE_SPEEDS = Array.from({ length: VEHICLE_COUNT }, (_, index) => 0.000035 + ((index * 7) % 9) * 0.000004);
+const VEHICLE_SPEEDS = Array.from({ length: VEHICLE_COUNT }, (_, index) => 4 + ((index * 7) % 9) * 0.55);
 
 export function createMapPair(onMapPick, onSignalPick = () => {}) {
   const fixed = createMap("mapFixed", onMapPick);
@@ -111,7 +111,7 @@ export function createMapPair(onMapPick, onSignalPick = () => {}) {
 
 function createMap(id, onMapPick) {
   const map = L.map(id, { zoomControl: false, preferCanvas: true, minZoom: 4, maxZoom: 19 }).setView([22.9, 78.5], 5);
-  L.tileLayer(TILE_URL, { maxZoom: 20, subdomains: "abcd", attribution: TILE_ATTRIBUTION }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map);
   L.control.zoom({ position: "topright" }).addTo(map);
 
   const world = {
@@ -154,8 +154,9 @@ function updateWorld(mapWorld, world, route) {
   });
 
   mapWorld.vehicleMarkers.forEach((marker, index) => {
-    const phase = (mapWorld.vehiclePhases[index] + world.time * VEHICLE_SPEEDS[index]) % 1;
-    marker.setLatLng(positionAt(route, phase * route.distance));
+    const trackDistance = ((mapWorld.vehiclePhases[index] * route.distance + world.time * VEHICLE_SPEEDS[index]) % (route.distance * 2) + route.distance * 2) % (route.distance * 2);
+    const distance = trackDistance <= route.distance ? trackDistance : route.distance * 2 - trackDistance;
+    marker.setLatLng(positionAt(route, distance));
   });
 
   if (!mapWorld.ambulanceMarker) return;

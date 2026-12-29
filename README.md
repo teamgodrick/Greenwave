@@ -31,8 +31,8 @@ Serve the repository root with VS Code Live Server, `python -m http.server`, or 
 
 ## Data and safety limits
 
-Road geometry is requested from OpenStreetMap-based public services. Place search and route planning are best-effort demonstrations with no availability guarantee. The simulator synthesizes vehicle arrivals, queues, speeds, signal phases, camera views, and candidate junctions. Candidate junctions are sampled along the route and are **not verified physical traffic signals**.
+Road geometry and map tiles use OpenStreetMap-based public services. Place search and route planning are best-effort demonstrations with no availability guarantee. The simulator synthesizes vehicle arrivals, queues, speeds, signal phases, overhead route views, and candidate junctions. Candidate junctions are sampled along the route and are **not verified physical traffic signals**.
 
 The project does not connect to CCTV, live traffic feeds, ambulance devices, hospital capacity systems, or municipal signal controllers. It is not suitable for dispatching or directing a real emergency response. Future provider adapters would still require an authorized data source, privacy and security controls, safety validation, and regulatory approval; this repository only demonstrates the simulation.
 
-Respect the usage policies of public OSM tile, Nominatim, and OSRM services. A public or operational deployment should select supported providers, implement caching/rate limits and availability handling, and avoid sending sensitive patient or location data to unapproved services.
+Respect the usage policies of public OSM tile, Nominatim, and OSRM services. The public OSM tile service is not an unlimited production map host. A public or operational deployment should select supported providers, implement caching/rate limits and availability handling, and avoid sending sensitive patient or location data to unapproved services.

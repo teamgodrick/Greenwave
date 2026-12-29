@@ -90,13 +90,13 @@
     <section class="race-maps" aria-label="Synchronized signal-control maps">
       <article class="world-card fixed-world" aria-label="Fixed timers world">
         <header class="world-head"><div><span class="world-kicker">CONTROL GROUP A</span><h3>Fixed timers</h3></div><span class="policy-tag fixed-tag">BASELINE</span></header>
-        <div class="map-frame"><div id="mapFixed" class="world-map" aria-label="Map route under fixed-timer control"></div><canvas id="cameraFixed" class="siren-cam" width="360" height="210" aria-label="Simulated top-down ambulance camera for fixed-timer world"></canvas><span class="camera-label">SIMULATED SIREN CAM</span><span id="fixedMapName" class="map-city-label">India</span></div>
+        <div class="map-frame"><div id="mapFixed" class="world-map" aria-label="Full road route under fixed-timer control"></div><canvas id="cameraFixed" class="siren-cam" width="360" height="210" aria-label="Animated full-route top-down simulation for fixed-timer world"></canvas><span class="camera-label">SIMULATED OVERHEAD</span><span id="fixedMapName" class="map-city-label">India</span></div>
         <div class="chart-head"><strong>Journey / signal timeline</strong><span>Ambulance position against each junction</span></div>
         <canvas id="timelineFixed" class="timeline" width="720" height="190" aria-label="Fixed-timer signal time-space diagram"></canvas>
       </article>
       <article class="world-card wave-world" aria-label="GreenWave world">
         <header class="world-head"><div><span class="world-kicker">CONTROL GROUP B</span><h3>GreenWave control</h3></div><span class="policy-tag wave-tag"><i></i> PREDICTIVE PRE-EMPTION</span></header>
-        <div class="map-frame"><div id="mapWave" class="world-map" aria-label="Map route under GreenWave signal control"></div><canvas id="cameraWave" class="siren-cam" width="360" height="210" aria-label="Simulated top-down ambulance camera for GreenWave world"></canvas><span class="camera-label">SIMULATED SIREN CAM</span><span id="waveMapName" class="map-city-label">India</span></div>
+        <div class="map-frame"><div id="mapWave" class="world-map" aria-label="Full road route under GreenWave signal control"></div><canvas id="cameraWave" class="siren-cam" width="360" height="210" aria-label="Animated full-route top-down simulation for GreenWave world"></canvas><span class="camera-label">SIMULATED OVERHEAD</span><span id="waveMapName" class="map-city-label">India</span></div>
         <div class="chart-head"><strong>Journey / signal timeline</strong><span>Green bands show early queue clearance</span></div>
         <canvas id="timelineWave" class="timeline" width="720" height="190" aria-label="GreenWave signal time-space diagram"></canvas>
       </article>
@@ -105,7 +105,7 @@
     <section class="race-controls panel" aria-label="Race controls">
       <div class="run-buttons"><button id="launchRace" class="primary-button" type="button" disabled>▶ Launch race</button><button id="pauseRace" class="secondary-button" type="button" disabled>Ⅱ Pause</button><button id="resetRace" class="secondary-button" type="button" disabled>↺ Reset</button><button id="newTraffic" class="secondary-button" type="button" disabled>New traffic</button></div>
       <div class="speed-picker" role="group" aria-label="Simulation speed"><span>SPEED</span><button type="button" data-speed="1">1×</button><button type="button" data-speed="4">4×</button><button type="button" class="selected" data-speed="8">8×</button><button type="button" data-speed="16">16×</button></div>
-      <label class="toggle-control"><input id="sirenCamToggle" type="checkbox" checked><span class="switch"></span><span>Show siren cam</span></label>
+      <label class="toggle-control"><input id="sirenCamToggle" type="checkbox" checked><span class="switch"></span><span>Show route overview</span></label>
       <span class="model-note">DETERMINISTIC RULE ENGINE · BROWSER-ONLY</span>
     </section>
 

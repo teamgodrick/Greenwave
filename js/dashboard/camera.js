@@ -1,144 +1,181 @@
 import { bearingAt, positionAt } from "./geometry.js";
 import { getSignalStates } from "./simulation.js";
 
-const VEHICLE_COLORS = ["#d9e5f5", "#91acd0", "#e7b958", "#a9c5b2", "#d4d7de"];
+const TRAFFIC_COUNT = 16;
+const TRAFFIC_SPEEDS = Array.from({ length: TRAFFIC_COUNT }, (_, index) => 4 + (index % 5) * 0.8);
 
 export function drawSirenCamera(canvas, route, world) {
-  const context = prepareCanvas(canvas);
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  const current = positionAt(route, world.distance);
-  const bearing = bearingAt(route, world.distance) + 90;
-  const radians = bearing * Math.PI / 180;
+  const { context, width, height } = prepareCanvas(canvas);
+  const projection = makeProjection(route, width, height);
+  const projectedRoute = route.coordinates
+    .filter((_, index) => index % Math.max(1, Math.ceil(route.coordinates.length / 500)) === 0)
+    .map(projection.project);
   const signals = getSignalStates(world);
 
-  context.fillStyle = "#0a1422";
-  context.fillRect(0, 0, width, height);
-  drawRoad(context, route, world, current, radians, width, height);
-  drawTraffic(context, route, world, current, radians, width, height);
-  drawAmbulance(context, width / 2, height * 0.66);
-  drawSignalGlow(context, route, world, current, radians, signals, width, height);
-  drawHud(context, width, height, world);
+  drawBackground(context, width, height);
+  drawRoute(context, projectedRoute, world.policy);
+  drawJunctions(context, route, projection, signals);
+  drawTraffic(context, route, world, projection);
+  drawAmbulance(context, route, world, projection);
+  drawEndpoint(context, projection.project(positionAt(route, 0)), "INCIDENT", "#ff7182", width, height);
+  drawEndpoint(context, projection.project(positionAt(route, route.distance)), "HOSPITAL", "#45dfa9", width, height);
+  drawHud(context, width, height, world, route.distance);
 }
 
-function drawRoad(context, route, world, current, radians, width, height) {
-  const start = Math.max(0, world.distance - 190);
-  const end = Math.min(route.distance, world.distance + 220);
-  const points = [];
-  for (let distance = start; distance <= end; distance += 14) {
-    points.push(project(positionAt(route, distance), current, radians, width, height));
-  }
-  if (points.length < 2) return;
+function makeProjection(route, width, height) {
+  const referenceLatitude = route.coordinates.reduce((sum, point) => sum + point[1], 0) / route.coordinates.length;
+  const latitudeScale = Math.cos(referenceLatitude * Math.PI / 180);
+  const points = route.coordinates.map(([lon, lat]) => [lon * latitudeScale, lat]);
+  const xs = points.map(point => point[0]);
+  const ys = points.map(point => point[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const padding = { left: 22, right: 22, top: 24, bottom: 42 };
+  const scale = Math.min(
+    (width - padding.left - padding.right) / Math.max(0.00001, maxX - minX),
+    (height - padding.top - padding.bottom) / Math.max(0.00001, maxY - minY)
+  );
+  const drawnWidth = (maxX - minX) * scale;
+  const drawnHeight = (maxY - minY) * scale;
+  const left = padding.left + (width - padding.left - padding.right - drawnWidth) / 2;
+  const top = padding.top + (height - padding.top - padding.bottom - drawnHeight) / 2;
 
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  strokePath(context, points, 82, "#28374d");
-  strokePath(context, points, 62, "#17263b");
-  strokePath(context, points, 2, "#7b899c");
-  context.save();
-  context.setLineDash([12, 12]);
-  strokePath(context, points, 1, "#95a6bb88");
-  context.restore();
-
-  for (const signal of route.junctions) {
-    if (Math.abs(signal.distance - world.distance) > 160) continue;
-    const center = project(positionAt(route, signal.distance), current, radians, width, height);
-    if (!isVisible(center, width, height, 55)) continue;
-    context.strokeStyle = "#708098";
-    context.lineWidth = 28;
-    context.beginPath();
-    context.moveTo(center.x - 42, center.y);
-    context.lineTo(center.x + 42, center.y);
-    context.stroke();
-    context.fillStyle = "#51627a";
-    context.fillRect(center.x - 1, center.y - 14, 2, 28);
-  }
-}
-
-function drawTraffic(context, route, world, current, radians, width, height) {
-  const start = Math.max(0, world.distance - 150);
-  const end = Math.min(route.distance, world.distance + 205);
-  const signals = world.junctions.filter(signal => signal.distance >= start && signal.distance <= end);
-
-  for (let index = 0; index < 14; index += 1) {
-    const distance = start + ((index * 47 + 23) % Math.max(1, end - start));
-    const point = project(positionAt(route, distance), current, radians, width, height);
-    if (!isVisible(point, width, height, 16)) continue;
-    const lane = index % 2 ? -14 : 14;
-    drawVehicle(context, point.x + lane, point.y, 13, 21, VEHICLE_COLORS[index % VEHICLE_COLORS.length]);
-  }
-
-  for (const signal of signals) {
-    const point = project(positionAt(route, signal.distance), current, radians, width, height);
-    if (!isVisible(point, width, height, 12)) continue;
-    const count = Math.min(5, signal.queue);
-    for (let index = 0; index < count; index += 1) {
-      drawVehicle(context, point.x - 14, point.y + 21 + index * 17, 12, 17, VEHICLE_COLORS[(index + signal.id) % VEHICLE_COLORS.length]);
+  return {
+    project([lat, lon]) {
+      return {
+        x: left + (lon * latitudeScale - minX) * scale,
+        y: top + (maxY - lat) * scale
+      };
     }
+  };
+}
+
+function drawBackground(context, width, height) {
+  const gradient = context.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, "#111f30");
+  gradient.addColorStop(1, "#0b1725");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, width, height);
+
+  context.strokeStyle = "#34445a33";
+  context.lineWidth = 1;
+  for (let x = 16; x < width; x += 24) {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+    context.stroke();
+  }
+  for (let y = 16; y < height; y += 24) {
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+    context.stroke();
   }
 }
 
-function drawSignalGlow(context, route, world, current, radians, signals, width, height) {
+function drawRoute(context, points, policy) {
+  if (points.length < 2) return;
+  const routeColor = policy === "greenwave" ? "#31d9a1" : "#fc7182";
+  strokePath(context, points, 14, "#060d17");
+  strokePath(context, points, 9, "#34465d");
+  strokePath(context, points, 3, routeColor);
+  context.save();
+  context.setLineDash([5, 6]);
+  strokePath(context, points, 1, "#eff7ff99");
+  context.restore();
+}
+
+function drawJunctions(context, route, projection, signals) {
   route.junctions.forEach((junction, index) => {
-    if (Math.abs(junction.distance - world.distance) > 170) return;
-    const point = project(positionAt(route, junction.distance), current, radians, width, height);
-    if (!isVisible(point, width, height, 14)) return;
+    const point = projection.project(positionAt(route, junction.distance));
     const signal = signals[index];
+    context.fillStyle = "#0b1522";
     context.beginPath();
-    context.fillStyle = signal?.green ? "#30e3a8" : "#ff6475";
-    context.shadowColor = context.fillStyle;
-    context.shadowBlur = 12;
-    context.arc(point.x + 48, point.y - 2, 4, 0, Math.PI * 2);
+    context.arc(point.x, point.y, 5, 0, Math.PI * 2);
     context.fill();
-    context.shadowBlur = 0;
+    context.fillStyle = signal?.green ? "#3ae2ac" : "#ff7182";
+    context.beginPath();
+    context.arc(point.x, point.y, 2.5, 0, Math.PI * 2);
+    context.fill();
   });
 }
 
-function drawAmbulance(context, x, y) {
-  context.save();
-  context.shadowColor = "#32e3a9";
-  context.shadowBlur = 16;
-  context.fillStyle = "#f4f8ff";
-  roundRect(context, x - 13, y - 25, 26, 50, 7);
-  context.shadowBlur = 0;
-  context.fillStyle = "#e75268";
-  context.fillRect(x - 3, y - 10, 6, 20);
-  context.fillRect(x - 9, y - 3, 18, 6);
-  context.fillStyle = "#213a52";
-  roundRect(context, x - 8, y - 20, 16, 8, 3);
-  context.fillStyle = "#f35165";
-  context.fillRect(x - 6, y - 30, 12, 4);
-  context.restore();
+function drawTraffic(context, route, world, projection) {
+  for (let index = 0; index < TRAFFIC_COUNT; index += 1) {
+    const phase = ((index + 0.5) / TRAFFIC_COUNT) * route.distance;
+    const trackDistance = positiveModulo(phase + world.time * TRAFFIC_SPEEDS[index], route.distance * 2);
+    const distance = trackDistance <= route.distance ? trackDistance : route.distance * 2 - trackDistance;
+    const point = projection.project(positionAt(route, distance));
+    const nextPoint = projection.project(positionAt(route, Math.min(route.distance, distance + 2)));
+    drawCar(context, point, nextPoint, index % 4 === 0 ? "#e5b95f" : "#d4e0ed");
+  }
 }
 
-function drawHud(context, width, height, world) {
-  const speed = Math.round(world.speed * 3.6);
-  context.fillStyle = "#dce8f8";
-  context.font = `600 ${Math.max(9, width * 0.028)}px "DM Mono", monospace`;
-  context.textAlign = "left";
-  context.fillText(`${world.policy === "greenwave" ? "GREENWAVE" : "BASELINE"} · ${speed} km/h`, 10, height - 11);
-}
-
-function drawVehicle(context, x, y, width, height, color) {
+function drawCar(context, point, nextPoint, color) {
+  const angle = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) + Math.PI / 2;
   context.save();
+  context.translate(point.x, point.y);
+  context.rotate(angle);
+  context.shadowColor = "#000a";
+  context.shadowBlur = 4;
   context.fillStyle = color;
-  roundRect(context, x - width / 2, y - height / 2, width, height, 3);
-  context.fillStyle = "#2c4961";
-  context.fillRect(x - width / 2 + 3, y - height / 2 + 4, width - 6, 5);
+  context.beginPath();
+  context.roundRect(-3, -5, 6, 10, 2);
+  context.fill();
+  context.shadowBlur = 0;
+  context.fillStyle = "#344b61";
+  context.fillRect(-2, -3, 4, 3);
   context.restore();
 }
 
-function project([lat, lon], [centerLat, centerLon], radians, width, height) {
-  const east = (lon - centerLon) * 111320 * Math.cos(centerLat * Math.PI / 180);
-  const north = (centerLat - lat) * 110540;
-  const forward = east * Math.sin(radians) + north * Math.cos(radians);
-  const side = east * Math.cos(radians) - north * Math.sin(radians);
-  const scale = Math.min(width / 310, height / 245);
-  return { x: width / 2 + side * scale, y: height * 0.66 - forward * scale };
+function drawAmbulance(context, route, world, projection) {
+  const point = projection.project(positionAt(route, world.distance));
+  const nextPoint = projection.project(positionAt(route, Math.min(route.distance, world.distance + 3)));
+  const angle = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x) + Math.PI / 2;
+
+  context.save();
+  context.translate(point.x, point.y);
+  context.rotate(angle);
+  context.shadowColor = "#55efbd";
+  context.shadowBlur = 13;
+  context.fillStyle = "#f4f8ff";
+  context.beginPath();
+  context.roundRect(-6, -10, 12, 20, 4);
+  context.fill();
+  context.shadowBlur = 0;
+  context.fillStyle = "#d94e64";
+  context.fillRect(-1.5, -4, 3, 8);
+  context.fillRect(-4, -1.5, 8, 3);
+  context.fillStyle = "#ec596e";
+  context.fillRect(-4, -9, 8, 2);
+  context.restore();
 }
 
-function isVisible(point, width, height, padding) {
-  return point.x > -padding && point.x < width + padding && point.y > -padding && point.y < height + padding;
+function drawEndpoint(context, point, label, color, width, height) {
+  context.fillStyle = color;
+  context.beginPath();
+  context.arc(point.x, point.y, 4, 0, Math.PI * 2);
+  context.fill();
+  context.font = "600 7px 'DM Mono', monospace";
+  context.textAlign = point.x > width - 58 ? "right" : "left";
+  const x = point.x > width - 58 ? point.x - 7 : point.x + 7;
+  const y = Math.max(12, Math.min(height - 35, point.y - 5));
+  context.fillText(label, x, y);
+}
+
+function drawHud(context, width, height, world, routeDistance) {
+  context.fillStyle = "#07111e";
+  context.fillRect(0, height - 23, width, 23);
+  context.fillStyle = "#dce8f8";
+  context.font = "600 8px 'DM Mono', monospace";
+  context.textAlign = "left";
+  const progress = Math.round(world.distance / routeDistance * 100);
+  context.fillText(`FULL ROUTE · ${progress}%`, 9, height - 9);
+  context.textAlign = "right";
+  context.fillStyle = world.policy === "greenwave" ? "#62e6b9" : "#ff9aa7";
+  context.fillText(world.policy === "greenwave" ? "GREENWAVE" : "FIXED TIMERS", width - 9, height - 9);
 }
 
 function strokePath(context, points, width, color) {
@@ -146,25 +183,25 @@ function strokePath(context, points, width, color) {
   points.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
   context.strokeStyle = color;
   context.lineWidth = width;
+  context.lineCap = "round";
+  context.lineJoin = "round";
   context.stroke();
+}
+
+function positiveModulo(value, divisor) {
+  return ((value % divisor) + divisor) % divisor;
 }
 
 function prepareCanvas(canvas) {
   const bounds = canvas.getBoundingClientRect();
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const pixelWidth = Math.max(1, Math.round(bounds.width * ratio));
-  const pixelHeight = Math.max(1, Math.round(bounds.height * ratio));
-  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
+  const width = Math.max(1, Math.round(bounds.width * ratio));
+  const height = Math.max(1, Math.round(bounds.height * ratio));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
   }
   const context = canvas.getContext("2d");
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return context;
-}
-
-function roundRect(context, x, y, width, height, radius) {
-  context.beginPath();
-  context.roundRect(x, y, width, height, radius);
-  context.fill();
+  return { context, width: bounds.width, height: bounds.height };
 }

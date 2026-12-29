@@ -103,12 +103,13 @@ a{color:inherit}
 .map-frame{height:clamp(310px,36vw,475px);position:relative;background:#0c1524;overflow:hidden}
 .world-map{height:100%;width:100%;background:#0b1524}
 .leaflet-container{font-family:var(--sans);background:#0b1524;color:var(--text)}
+.leaflet-tile{filter:brightness(.76) saturate(.78)}
 .leaflet-control-attribution{font-size:8px!important}
 .leaflet-control-zoom a{background:#142239!important;color:#e9f1fb!important;border-color:#344760!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142239;color:#eaf1fa}
 .map-city-label{position:absolute;z-index:430;top:11px;right:11px;padding:6px 8px;border:1px solid #53667c99;border-radius:5px;background:#09111fd9;color:#dce7f5;font:8px var(--mono);letter-spacing:.06em;pointer-events:none}
-.siren-cam{position:absolute;z-index:500;bottom:13px;left:13px;width:min(34%,300px);height:auto;aspect-ratio:12/7;border:1px solid #8092aa;border-radius:9px;background:#0d192b;box-shadow:0 8px 24px #0009}
-.camera-label{position:absolute;z-index:501;left:20px;bottom:19px;padding:4px 5px;border-radius:3px;background:#08111dcc;color:#cad6e5;font-size:6px;pointer-events:none}
+.siren-cam{position:absolute;z-index:500;bottom:13px;left:13px;width:min(42%,360px);height:auto;aspect-ratio:12/7;border:1px solid #8092aa;border-radius:9px;background:#0d192b;box-shadow:0 8px 24px #0009}
+.camera-label{position:absolute;z-index:501;top:20px;left:20px;padding:4px 5px;border-radius:3px;background:#08111dcc;color:#cad6e5;font-size:6px;pointer-events:none}
 .chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px 0}
 .chart-head strong{font-size:10px}
 .chart-head span{font-size:7px;color:var(--muted);letter-spacing:.03em;text-align:right}
@@ -234,8 +235,8 @@ footer a:hover{color:var(--green)}
   .simulation-badge{font-size:7px}
   .world-head{height:50px;padding:8px 10px}
   .map-frame{height:320px}
-  .siren-cam{width:42%;left:8px;bottom:8px}
-  .camera-label{left:13px;bottom:13px;font-size:5px}
+  .siren-cam{width:52%;left:8px;bottom:8px}
+  .camera-label{top:15px;left:13px;font-size:5px}
   .chart-head{padding:9px 9px 0}
   .chart-head span{max-width:48%}
   .timeline{height:140px;padding:2px 4px 6px}

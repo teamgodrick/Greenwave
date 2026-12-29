@@ -320,6 +320,7 @@ function stopRace() {
   state.paused = false;
   if (state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId = 0;
+  $("pauseRace").textContent = "Ⅱ Pause";
 }
 
 function frame(timestamp) {
@@ -346,7 +347,7 @@ function frame(timestamp) {
     if (state.race.fixed.completed && state.race.greenwave.completed) break;
   }
 
-  if (timestamp - state.lastRender >= 70) {
+  if (timestamp - state.lastRender >= 40) {
     render();
     state.lastRender = timestamp;
   }
