@@ -1,40 +1,38 @@
-# GreenWave Next — City Dispatch + Top-Down Corridor View
+# GreenWave
 
-A browser-based prototype combining city-map dispatch, road routing, ambulance route playback, and the GreenWave signal-control simulator.
+GreenWave is a browser-based ambulance corridor simulator. It compares a fixed-timer baseline with a deterministic signal-pre-emption model on the same road route and seeded traffic.
 
-## Run
+## Run locally
 
-Serve this folder using a local web server (for example, VS Code Live Server) or deploy it as a static site on Vercel/Netlify. Open `index.html`. Internet access is required for map tiles, place search and route calculation. Browser geolocation requires HTTPS or localhost and user permission.
+Serve the repository root with VS Code Live Server, `python -m http.server`, or another static HTTP server, then open `index.html`. The application uses OpenStreetMap-based tiles and public geocoding/routing demo endpoints, so those map features require an internet connection.
 
-- Main dispatch experience: `index.html`
-- Fixed-timer vs GreenWave signal simulator: `simulator/index.html`
-- Quick demo: open `simulator/index.html?demo=1` to start the seeded rush-hour comparison immediately.
+## Main experience
 
-## Main workflow
+- Choose a quick Bengaluru, Hyderabad, or Warangal corridor, or search for any incident location and receiving hospital in India.
+- Compare two synchronized road maps with identical starting traffic and separate signal policies.
+- Watch simulated traffic and ambulance movement in the maps and in the in-browser top-down siren-camera projection.
+- Inspect the journey/signal time-space diagrams, stops, standing time, cross-traffic wait, and GreenWave decision feed.
+- Select traffic and weather scenarios, change simulation speed, or use Commander Mode to request signal priority manually.
 
-1. Use the location button to request device GPS, search an incident location, or click the map to set an origin.
-2. Search for a receiving hospital and select a result, or click the map to set a destination.
-3. Calculate the road route. The application requests driving directions from the OSRM demo routing endpoint and draws the returned road geometry.
-4. Start movement to animate the ambulance along the route.
-5. Toggle the top-down vehicle layer, illustrative congestion bands, or ambulance follow mode. Route animation uses precomputed segment distances so vehicle positions can be updated without rescanning the entire route on every frame.
-6. The map HUD displays the simulated vehicle count, demo speed, route progress and remaining route junction markers.
+## Pages and modules
 
-## What the map layers mean
+| Path | Responsibility |
+| --- | --- |
+| `index.html`, `style.css` | Responsive corridor simulator and comparison dashboard |
+| `js/dashboard/app.js` | Page controls, route selection, animation loop, and telemetry |
+| `js/dashboard/openstreetmap.js` | Nominatim place search and OSRM demo routing |
+| `js/dashboard/geometry.js` | Route-distance indexing, interpolation, and indicative junction sampling |
+| `js/dashboard/simulation.js` | Deterministic fixed-timer and GreenWave simulation models |
+| `js/dashboard/map-view.js` | Synchronized Leaflet map views, road routes, signal and vehicle markers |
+| `js/dashboard/camera.js` | Canvas-rendered top-down simulated ambulance camera |
+| `js/dashboard/timeline.js` | Canvas time-space diagrams for ambulance position and signal phases |
+| `dispatch/` | Separate location and hospital route-finder page |
+| `simulator/` | Small 15-junction grid sandbox for exercising the original signal logic |
 
-- **Road map:** OpenStreetMap road data.
-- **Recommended route:** road geometry returned by OSRM.
-- **Ambulance:** route playback marker, not a connected real ambulance.
-- **Cars, autos and buses:** top-down vehicle sprites moving along the selected route as a visual simulation.
-- **Junction markers:** indicative points along the route for demonstrating signal-priority concepts; they are not surveyed or guaranteed physical signal locations.
-- **Traffic bands:** illustrative congestion levels, not a verified live traffic feed.
+## Data and safety limits
 
-## Important operational limitations
+Road geometry is requested from OpenStreetMap-based public services. Place search and route planning are best-effort demonstrations with no availability guarantee. The simulator synthesizes vehicle arrivals, queues, speeds, signal phases, camera views, and candidate junctions. Candidate junctions are sampled along the route and are **not verified physical traffic signals**.
 
-This is a hackathon demonstration, not an emergency dispatch or navigation product. It does not access municipal traffic cameras, verified real-time traffic, live ambulance telemetry, hospital capacity, or actual signal controllers. Never use the prototype to direct a real emergency response.
+The project does not connect to CCTV, live traffic feeds, ambulance devices, hospital capacity systems, or municipal signal controllers. It is not suitable for dispatching or directing a real emergency response. Future provider adapters would still require an authorized data source, privacy and security controls, safety validation, and regulatory approval; this repository only demonstrates the simulation.
 
-Public OSM tiles, Nominatim geocoding and the OSRM demo server are community/demo services with usage policies and no production availability guarantee. For a public deployment, choose a suitable hosted map/routing provider, comply with its terms, add request throttling/caching, and provide a fallback. A real multi-device ambulance tracker would require a secure backend, authenticated driver-side location publishing, consent, access controls and reliable update delivery.
-
-## Project structure
-
-- `index.html`, `style.css`, `js/app.js`: city dispatch and map experience.
-- `simulator/`: existing A/B traffic signal simulator.
+Respect the usage policies of public OSM tile, Nominatim, and OSRM services. A public or operational deployment should select supported providers, implement caching/rate limits and availability handling, and avoid sending sensitive patient or location data to unapproved services.

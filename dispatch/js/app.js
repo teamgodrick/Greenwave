@@ -4,6 +4,7 @@
   const state = {origin:null,hospital:null,route:null,routeCoords:[],routeDistances:[],routeLine:null,trafficLines:[],junctions:[],vehicles:[],ambulance:null,progress:0,playing:false,raf:0,last:0,trafficOn:true,vehiclesOn:true,follow:false,vehicleClock:0};
   const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([17.385,78.4867],12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  if('ResizeObserver' in window)new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
   const originIcon=L.divIcon({className:'',html:'<span style="display:block;width:17px;height:17px;background:#398cff;border:3px solid white;border-radius:50%;box-shadow:0 1px 9px #0008"></span>',iconSize:[17,17],iconAnchor:[8,8]});
   const hospitalIcon=L.divIcon({className:'',html:'<span style="display:block;width:18px;height:18px;background:#e05b68;border:3px solid white;border-radius:50%;box-shadow:0 1px 9px #0008"></span>',iconSize:[18,18],iconAnchor:[9,9]});
   let originMarker=null,hospitalMarker=null;

@@ -1,37 +1,138 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#07130f">
-  <title>GreenWave | Emergency Corridor Command</title>
-  <link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09111f">
+  <meta name="description" content="Compare fixed traffic signals with a predictive ambulance green-corridor simulation on Indian roads.">
+  <title>GreenWave | Ambulance Corridor Simulator</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">G</span><span>GREEN<span class="accent">WAVE</span><small>EMERGENCY CORRIDOR INTELLIGENCE</small></span></a>
-  <div class="top-status"><span class="pulse"></span> PROTOTYPE <span class="divider"></span><span class="muted">SIMULATED SIGNALS</span></div>
-  <a class="sim-link" href="simulator/index.html?demo=1">Run corridor demo ↗</a>
-</header>
-<main class="shell">
-  <section class="intro"><div><div class="eyebrow">EMERGENCY VEHICLE SIGNAL PRE-EMPTION</div><h1>Clear the way.<br><span>Before the ambulance arrives.</span></h1><p>GreenWave is a browser-based corridor simulator. Compare fixed traffic lights with predictive signal pre-emption, then explore a road route to a hospital.</p><a class="intro-cta" href="simulator/index.html?demo=1"><span>▶</span> Run the 30-second corridor demo</a></div><div class="demo-chip"><span class="dot"></span> CLIENT-SIDE PROTOTYPE</div></section>
-  <section class="workspace">
-    <aside class="control-panel">
-      <div class="panel-heading"><div><span class="eyebrow">DISPATCH CONSOLE</span><h2>New emergency</h2></div><span class="step">01—03</span></div>
-      <div class="field-group"><label for="origin">AMBULANCE / INCIDENT LOCATION</label><div class="input-row"><input id="origin" placeholder="Use current location or search a place"><button id="locate" class="icon-btn" title="Use my current location">◎</button></div><div class="hint" id="originHint">Location permission is requested only when you press ◎.</div></div>
-      <div class="field-group"><label for="hospital">RECEIVING HOSPITAL</label><div class="input-row"><input id="hospital" placeholder="Search hospital or area"><button id="findHospitals" class="icon-btn" title="Find hospitals">⌕</button></div><div class="hint">Search a hospital or area, then choose a result.</div><div id="hospitalResults" class="results"></div></div>
-      <div class="selected-card" id="selectedHospital"><span class="mini-icon">+</span><div><b>No hospital selected</b><small>Choose a hospital to calculate a route.</small></div></div>
-      <div class="actions"><button id="routeBtn" class="primary" disabled>Calculate best route <span>→</span></button><button id="clearBtn" class="secondary">Reset</button></div>
-      <div class="route-summary" id="routeSummary"><div class="summary-title">ROUTE INTELLIGENCE <span class="live-label">AWAITING INPUT</span></div><div class="metric-grid"><div><small>DISTANCE</small><b id="distance">—</b></div><div><small>EST. DRIVE</small><b id="duration">—</b></div><div><small>ROUTE STATUS</small><b id="routeStatus">Not set</b></div><div><small>JUNCTIONS</small><b id="junctions">—</b></div></div><div class="route-note" id="routeNote">Route estimates use road-network directions. They are not an emergency-service dispatch guarantee.</div></div>
-      <div class="movement-card"><div class="summary-title">AMBULANCE MOVEMENT <span id="movementState" class="live-label">STANDBY</span></div><div class="movement-row"><div class="amb-icon">✚</div><div><b id="movementTitle">Awaiting route</b><small id="movementSub">Calculate a route to enable playback.</small></div></div><div class="progress-track"><span id="progressBar"></span></div><div class="movement-actions"><button id="startMove" disabled>▶ Start movement</button><button id="pauseMove" disabled>Ⅱ Pause</button><button id="resetMove" disabled>↺ Reset</button></div></div>
-      <div class="disclaimer"><b>Data honesty</b><br>Road map and route geometry are retrieved from OpenStreetMap-based services. Traffic colours in this prototype are illustrative, not verified live traffic. Real shared ambulance GPS requires a connected driver device and a real-time backend.</div>
-    </aside>
-    <section class="map-panel"><div class="map-toolbar"><div><span class="eyebrow">OPENSTREETMAP · HYDERABAD VIEW</span><b id="mapTitle">Choose an incident and hospital</b></div><div class="map-tools"><button id="trafficToggle" class="tool active">Traffic bands <i></i></button><button id="vehiclesToggle" class="tool active">Vehicles <i></i></button><button id="followToggle" class="tool">◎ Follow ambulance</button><button id="fitMap" class="tool">⌖ Fit route</button></div></div><div class="map-stage"><div id="map"></div><div class="map-live-hud"><div><span class="hud-pulse"></span><div class="hud-label">ROAD ACTIVITY</div><div class="hud-value" id="vehicleCount">0 vehicles</div></div><div><div class="hud-label">AMBULANCE SPEED</div><div class="hud-value" id="ambSpeed">—</div></div><div><div class="hud-label">ROUTE PROGRESS</div><div class="hud-value" id="routeProgress">—</div></div><div><div class="hud-label">JUNCTIONS AHEAD</div><div class="hud-value" id="junctionsAhead">—</div></div><span class="simulation-tag">SIMULATED</span></div></div><div class="map-legend"><span><i class="legend-dot origin"></i> Origin</span><span><i class="legend-dot hospital"></i> Hospital</span><span><i class="legend-line route"></i> Recommended route</span><span><i class="legend-line traffic"></i> Illustrative congestion</span><span><i class="legend-dot vehicle"></i> Simulated vehicles</span><span><i class="legend-dot junction"></i> Indicative junction</span></div><div class="map-foot"><span>© OpenStreetMap contributors</span><span id="mapCoords">Select locations to begin</span></div></section>
-  </section>
-  <section class="lower-grid"><article class="info-card"><span class="eyebrow">HOW GREENWAVE WORKS</span><h3>From location to a clearer corridor.</h3><div class="steps"><div><b>01</b><span><strong>Predict</strong><small>Estimate ambulance arrival at each junction.</small></span></div><div><b>02</b><span><strong>Pre-clear</strong><small>Release the queue before the ambulance arrives.</small></span></div><div><b>03</b><span><strong>Recover</strong><small>Restore normal phases and limit cross-traffic delay.</small></span></div></div></article><article class="info-card signal-card"><span class="eyebrow">DETERMINISTIC SIGNAL CONTROL</span><h3>Predictive, not reactive.</h3><p>The simulator uses a queue-weighted route and explicit signal rules. It is not trained AI and is not connected to live traffic, ambulances, hospitals, or municipal signals.</p><a href="simulator/index.html?demo=1">Compare both signal systems <span>↗</span></a></article></section>
-  <footer><span>GREENWAVE © 2026</span><span>Prototype · Simulated traffic · Not connected to emergency or municipal systems</span></footer>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="js/app.js"></script>
-</body></html>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="GreenWave home">
+      <span class="brand-mark">G<span>W</span></span>
+      <span>GreenWave<small>EMERGENCY CORRIDOR SIMULATOR</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="active" href="#simulator">Simulator</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="dispatch/index.html">Route finder ↗</a>
+    </nav>
+    <p class="top-note"><i></i> Same road. Same traffic. Different signal control.</p>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> EMERGENCY VEHICLE SIGNAL PRE-EMPTION</div>
+        <h1>One corridor.<br><em>Every second counts.</em></h1>
+        <p>Race an ambulance through a real Indian road route twice: once against fixed timers, once with GreenWave's predictive signal controller.</p>
+      </div>
+      <div class="hero-proof"><strong>100%</strong><span>in-browser simulation<br>no real signals controlled</span></div>
+    </section>
+
+    <section id="simulator" class="setup panel" aria-labelledby="setup-title">
+      <div class="section-title"><span>01</span><div><h2 id="setup-title">Build the corridor</h2><p>Choose any Indian incident location and receiving hospital, or start with a quick route.</p></div></div>
+      <div class="setup-grid">
+        <label class="control-field preset-field">QUICK CORRIDOR
+          <select id="corridorPreset">
+            <option value="bengaluru">Silk Board → NIMHANS · Bengaluru</option>
+            <option value="hyderabad">Jubilee Hills → Gandhi Hospital · Hyderabad</option>
+            <option value="warangal">Hanamkonda → MGM Hospital · Warangal</option>
+          </select>
+        </label>
+        <div class="control-field location-field">
+          <label for="originSearch">INCIDENT / AMBULANCE START</label>
+          <div class="search-row"><input id="originSearch" value="Silk Board Flyover, Bengaluru" autocomplete="off" placeholder="Search any place in India"><button id="originSearchButton" class="search-button" type="button" aria-label="Search incident location">⌕</button></div>
+          <div id="originResults" class="search-results" role="listbox" aria-label="Incident search results"></div>
+          <button id="pickOrigin" class="map-pick" type="button">＋ Pick on either map</button>
+        </div>
+        <div class="control-field location-field">
+          <label for="hospitalSearch">RECEIVING HOSPITAL</label>
+          <div class="search-row"><input id="hospitalSearch" value="NIMHANS Bengaluru" autocomplete="off" placeholder="Search hospital or area"><button id="hospitalSearchButton" class="search-button" type="button" aria-label="Search receiving hospital">⌕</button></div>
+          <div id="hospitalResults" class="search-results" role="listbox" aria-label="Hospital search results"></div>
+          <button id="pickHospital" class="map-pick" type="button">＋ Pick on either map</button>
+        </div>
+        <label class="control-field">TRAFFIC LOAD
+          <select id="trafficPreset"><option value="light">Light</option><option value="normal">Normal</option><option value="rush" selected>Rush hour</option></select>
+        </label>
+        <label class="control-field">WEATHER
+          <select id="weatherPreset"><option value="clear">Clear</option><option value="monsoon">Monsoon</option></select>
+        </label>
+      </div>
+      <div class="setup-bottom">
+        <div class="opponent-picker" role="group" aria-label="Opponent mode">
+          <span>RACE MODE</span>
+          <button type="button" class="selected" data-mode="fixed">GreenWave vs. fixed timers</button>
+          <button type="button" data-mode="commander">You vs. GreenWave</button>
+        </div>
+        <div class="setup-note"><span class="status-pip"></span><span id="routeStatus">Loading default corridor…</span></div>
+        <button id="calculateRoute" class="primary-button" type="button" disabled>Load corridor <b>→</b></button>
+      </div>
+    </section>
+
+    <section class="race-overview" aria-label="Live race comparison">
+      <div class="overview-side"><span class="side-label"><i class="red-pip"></i> FIXED TIMERS</span><strong id="fixedClock">0:00</strong><dl><div><dt>Stops</dt><dd id="fixedStops">—</dd></div><div><dt>Standing</dt><dd id="fixedWait">—</dd></div></dl></div>
+      <div class="overview-result"><strong id="savedTime">—</strong><span id="raceVerdict">SECONDS SAVED FOR THE PATIENT</span><small id="crossImpact">Cross-street impact: waiting for race</small></div>
+      <div class="overview-side align-right"><span class="side-label"><i class="green-pip"></i> GREENWAVE</span><strong id="greenClock">0:00</strong><dl><div><dt>Stops</dt><dd id="greenStops">—</dd></div><div><dt>Standing</dt><dd id="greenWait">—</dd></div></dl></div>
+    </section>
+
+    <section class="race-heading">
+      <div><div class="eyebrow">02 / LIVE CORRIDOR</div><h2 id="routeHeading">Silk Board → NIMHANS</h2><p id="routeMeta">Road route and simulated signals are loading.</p></div>
+      <div class="simulation-badge"><span></span> SIMULATED TRAFFIC · NOT A LIVE FEED</div>
+    </section>
+
+    <section class="race-maps" aria-label="Synchronized signal-control maps">
+      <article class="world-card fixed-world" aria-label="Fixed timers world">
+        <header class="world-head"><div><span class="world-kicker">CONTROL GROUP A</span><h3>Fixed timers</h3></div><span class="policy-tag fixed-tag">BASELINE</span></header>
+        <div class="map-frame"><div id="mapFixed" class="world-map" aria-label="Map route under fixed-timer control"></div><canvas id="cameraFixed" class="siren-cam" width="360" height="210" aria-label="Simulated top-down ambulance camera for fixed-timer world"></canvas><span class="camera-label">SIMULATED SIREN CAM</span><span id="fixedMapName" class="map-city-label">India</span></div>
+        <div class="chart-head"><strong>Journey / signal timeline</strong><span>Ambulance position against each junction</span></div>
+        <canvas id="timelineFixed" class="timeline" width="720" height="190" aria-label="Fixed-timer signal time-space diagram"></canvas>
+      </article>
+      <article class="world-card wave-world" aria-label="GreenWave world">
+        <header class="world-head"><div><span class="world-kicker">CONTROL GROUP B</span><h3>GreenWave control</h3></div><span class="policy-tag wave-tag"><i></i> PREDICTIVE PRE-EMPTION</span></header>
+        <div class="map-frame"><div id="mapWave" class="world-map" aria-label="Map route under GreenWave signal control"></div><canvas id="cameraWave" class="siren-cam" width="360" height="210" aria-label="Simulated top-down ambulance camera for GreenWave world"></canvas><span class="camera-label">SIMULATED SIREN CAM</span><span id="waveMapName" class="map-city-label">India</span></div>
+        <div class="chart-head"><strong>Journey / signal timeline</strong><span>Green bands show early queue clearance</span></div>
+        <canvas id="timelineWave" class="timeline" width="720" height="190" aria-label="GreenWave signal time-space diagram"></canvas>
+      </article>
+    </section>
+
+    <section class="race-controls panel" aria-label="Race controls">
+      <div class="run-buttons"><button id="launchRace" class="primary-button" type="button" disabled>▶ Launch race</button><button id="pauseRace" class="secondary-button" type="button" disabled>Ⅱ Pause</button><button id="resetRace" class="secondary-button" type="button" disabled>↺ Reset</button><button id="newTraffic" class="secondary-button" type="button" disabled>New traffic</button></div>
+      <div class="speed-picker" role="group" aria-label="Simulation speed"><span>SPEED</span><button type="button" data-speed="1">1×</button><button type="button" data-speed="4">4×</button><button type="button" class="selected" data-speed="8">8×</button><button type="button" data-speed="16">16×</button></div>
+      <label class="toggle-control"><input id="sirenCamToggle" type="checkbox" checked><span class="switch"></span><span>Show siren cam</span></label>
+      <span class="model-note">DETERMINISTIC RULE ENGINE · BROWSER-ONLY</span>
+    </section>
+
+    <section class="telemetry-grid">
+      <article class="telemetry panel"><div class="section-title compact"><span>03</span><div><h2>GreenWave decision feed</h2><p>Signal requests, queue flushes, and recovery events.</p></div></div><ol id="eventFeed" class="event-feed"><li class="empty-event">Load a corridor to inspect its signal plan.</li></ol></article>
+      <article class="telemetry panel"><div class="section-title compact"><span>04</span><div><h2>Cross-traffic fairness</h2><p>Side-street wait is tracked alongside ambulance progress.</p></div></div><div class="fairness-summary"><strong id="fairnessValue">—</strong><span id="fairnessLabel">Average additional wait per vehicle</span></div><div class="fairness-bar"><span id="fairnessBar"></span></div><p class="metric-footnote">Positive values mean more average waiting than the fixed-timer run. This is a simulation metric, not a field measurement.</p></article>
+    </section>
+
+    <section id="benchmark" class="benchmark panel">
+      <div class="section-title"><span>05</span><div><h2>Compare the outcome</h2><p>One race is a demonstration, not proof. Repeat with new traffic to see how results vary.</p></div></div>
+      <div class="benchmark-table-wrap"><table class="benchmark-table"><thead><tr><th>Measure</th><th>Fixed timers</th><th>GreenWave</th><th>Difference</th></tr></thead><tbody>
+        <tr><th scope="row">Journey time</th><td id="tableFixedTime">—</td><td id="tableWaveTime">—</td><td id="tableTimeDelta">—</td></tr>
+        <tr><th scope="row">Stops on route</th><td id="tableFixedStops">—</td><td id="tableWaveStops">—</td><td id="tableStopDelta">—</td></tr>
+        <tr><th scope="row">Ambulance standing time</th><td id="tableFixedWait">—</td><td id="tableWaveWait">—</td><td id="tableWaitDelta">—</td></tr>
+        <tr><th scope="row">Cross-street wait / vehicle</th><td id="tableFixedCross">—</td><td id="tableWaveCross">—</td><td id="tableCrossDelta">—</td></tr>
+      </tbody></table></div>
+      <div class="benchmark-actions"><button id="repeatBenchmark" class="secondary-button" type="button" disabled>↻ Run another traffic seed</button><span id="benchmarkNote">Results will appear after the ambulance reaches the hospital.</span></div>
+    </section>
+
+    <section id="how-it-works" class="how-grid">
+      <article class="panel how-card"><div class="eyebrow">06 / THE CONTROL LOOP</div><h2>Predict. Pre-clear. Recover.</h2><p>GreenWave estimates time to each signal, releases the ambulance's approach queue early, then returns capacity to cross-traffic after passage.</p><div class="steps"><div><b>01</b><span><strong>Estimate arrival</strong><small>Route distance and simulated speed yield a junction ETA.</small></span></div><div><b>02</b><span><strong>Flush the queue</strong><small>Pre-emption begins early enough for queued vehicles to move.</small></span></div><div><b>03</b><span><strong>Restore fairness</strong><small>Normal phases resume with recovery time for waiting streets.</small></span></div></div></article>
+      <article class="panel how-card integrity-card"><div class="eyebrow">MODEL & DATA INTEGRITY</div><h2>A prototype, not a control system.</h2><ul><li>Road geometry comes from OpenStreetMap-based routing.</li><li>Vehicles, traffic levels, queues, and signal states are simulated.</li><li>Candidate junctions are illustrative, not verified signal locations.</li><li>No CCTV, live ambulance GPS, hospital capacity, or real signal controller is connected.</li></ul><p class="integration-note">Provider adapters can be added later; real-world operation would require partner data, security controls, safety validation, and regulatory approval.</p></article>
+    </section>
+
+    <footer><span>GREENWAVE · OPENVERSE ’26</span><span>Educational corridor simulation · © OpenStreetMap contributors</span><a href="dispatch/index.html">Open route finder ↗</a></footer>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/dashboard/app.js"></script>
+</body>
+</html>
