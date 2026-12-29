@@ -8,6 +8,7 @@ Serve this folder using a local web server (for example, VS Code Live Server) or
 
 - Main dispatch experience: `index.html`
 - Fixed-timer vs GreenWave signal simulator: `simulator/index.html`
+- Quick demo: open `simulator/index.html?demo=1` to start the seeded rush-hour comparison immediately.
 
 ## Main workflow
 
@@ -15,7 +16,7 @@ Serve this folder using a local web server (for example, VS Code Live Server) or
 2. Search for a receiving hospital and select a result, or click the map to set a destination.
 3. Calculate the road route. The application requests driving directions from the OSRM demo routing endpoint and draws the returned road geometry.
 4. Start movement to animate the ambulance along the route.
-5. Toggle the top-down vehicle layer, illustrative congestion bands, or ambulance follow mode.
+5. Toggle the top-down vehicle layer, illustrative congestion bands, or ambulance follow mode. Route animation uses precomputed segment distances so vehicle positions can be updated without rescanning the entire route on every frame.
 6. The map HUD displays the simulated vehicle count, demo speed, route progress and remaining route junction markers.
 
 ## What the map layers mean

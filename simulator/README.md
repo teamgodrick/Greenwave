@@ -9,6 +9,7 @@ No build step, package manager, backend, API key, or installation is required. O
 ## Demo controls
 
 - **Run quick demo** starts a seeded rush-hour comparison.
+- Open `index.html?demo=1` to start that quick demo automatically from the main site.
 - **Traffic scenario** switches between normal, rush-hour, and rainy traffic parameters.
 - **Fixed green phase** changes the baseline signal duration.
 - **Simulation speed** changes playback speed without changing simulation time steps.
