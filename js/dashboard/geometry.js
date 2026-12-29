@@ -22,6 +22,11 @@ export function prepareRoute(route) {
     distances,
     distance,
     duration: Number(route.duration) || distance / 11.1,
+    routeOptions: Number(route.routeOptions) || 1,
+    provider: route.provider || "osrm",
+    trafficAware: Boolean(route.trafficAware),
+    closureAvoidanceGuaranteed: Boolean(route.closureAvoidanceGuaranteed),
+    fallbackReason: route.fallbackReason || "",
     junctions
   };
 }

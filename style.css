@@ -53,6 +53,14 @@ a{color:inherit}
 .search-result:hover{border-color:var(--green)}
 .search-result small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .search-message{padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:#101d30;color:var(--soft);font-size:10px}
+.location-dialog{width:min(440px,calc(100% - 32px));padding:0;border:1px solid #39536e;border-radius:12px;background:#101d30;color:var(--text);box-shadow:0 24px 80px #000b}
+.location-dialog::backdrop{background:#030813c9;backdrop-filter:blur(4px)}
+.location-dialog-card{padding:22px}
+.location-dialog-card .eyebrow{margin-bottom:8px}
+.location-dialog-card h2{margin:0 0 8px;font-size:19px}
+.location-dialog-card p{margin:0;color:var(--soft);font-size:12px;line-height:1.6}
+.location-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.location-dialog-actions button{min-height:36px}
 .setup-bottom{display:flex;align-items:center;gap:16px;border-top:1px solid #26354d;margin-top:12px;padding-top:12px}
 .opponent-picker,.speed-picker{display:flex;align-items:center;gap:4px}
 .opponent-picker>span,.speed-picker>span{font-size:8px;color:var(--muted);margin-right:5px}

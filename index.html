@@ -37,7 +37,7 @@
     </section>
 
     <section id="simulator" class="setup panel" aria-labelledby="setup-title">
-      <div class="section-title"><span>01</span><div><h2 id="setup-title">Build the corridor</h2><p>Choose any Indian incident location and receiving hospital, or start with a quick route.</p></div></div>
+      <div class="section-title"><span>01</span><div>      <h2 id="setup-title">Build the corridor</h2><p>Search for locations or pick them on the map. A map-picked destination must match a mapped hospital.</p></div></div>
       <div class="setup-grid">
         <label class="control-field preset-field">QUICK CORRIDOR
           <select id="corridorPreset">
@@ -50,13 +50,13 @@
           <label for="originSearch">INCIDENT / AMBULANCE START</label>
           <div class="search-row"><input id="originSearch" value="Silk Board Flyover, Bengaluru" autocomplete="off" placeholder="Search any place in India"><button id="originSearchButton" class="search-button" type="button" aria-label="Search incident location">⌕</button></div>
           <div id="originResults" class="search-results" role="listbox" aria-label="Incident search results"></div>
-          <button id="pickOrigin" class="map-pick" type="button">＋ Pick on either map</button>
+          <button id="pickOrigin" class="map-pick" type="button" aria-pressed="false">＋ Pick on either map</button>
         </div>
         <div class="control-field location-field">
           <label for="hospitalSearch">RECEIVING HOSPITAL</label>
           <div class="search-row"><input id="hospitalSearch" value="NIMHANS Bengaluru" autocomplete="off" placeholder="Search hospital or area"><button id="hospitalSearchButton" class="search-button" type="button" aria-label="Search receiving hospital">⌕</button></div>
           <div id="hospitalResults" class="search-results" role="listbox" aria-label="Hospital search results"></div>
-          <button id="pickHospital" class="map-pick" type="button">＋ Pick on either map</button>
+          <button id="pickHospital" class="map-pick" type="button" aria-pressed="false">＋ Pick on either map</button>
         </div>
         <label class="control-field">TRAFFIC LOAD
           <select id="trafficPreset"><option value="light">Light</option><option value="normal">Normal</option><option value="rush" selected>Rush hour</option></select>
@@ -71,8 +71,8 @@
           <button type="button" class="selected" data-mode="fixed">GreenWave vs. fixed timers</button>
           <button type="button" data-mode="commander">You vs. GreenWave</button>
         </div>
-        <div class="setup-note"><span class="status-pip"></span><span id="routeStatus">Loading default corridor…</span></div>
-        <button id="calculateRoute" class="primary-button" type="button" disabled>Load corridor <b>→</b></button>
+        <div class="setup-note"><span class="status-pip"></span><span id="routeStatus" role="status" aria-live="polite" aria-atomic="true">Loading default corridor…</span></div>
+        <button id="calculateRoute" class="primary-button" type="button" disabled>Find best available route <b>→</b></button>
       </div>
     </section>
 
@@ -84,7 +84,7 @@
 
     <section class="race-heading">
       <div><div class="eyebrow">02 / LIVE CORRIDOR</div><h2 id="routeHeading">Silk Board → NIMHANS</h2><p id="routeMeta">Road route and simulated signals are loading.</p></div>
-      <div class="simulation-badge"><span></span> SIMULATED TRAFFIC · NOT A LIVE FEED</div>
+      <div class="simulation-badge"><span></span><span id="routeProviderBadge">OSRM ESTIMATE · NO LIVE TRAFFIC / CLOSURES</span></div>
     </section>
 
     <section class="race-maps" aria-label="Synchronized signal-control maps">
@@ -127,11 +127,22 @@
 
     <section id="how-it-works" class="how-grid">
       <article class="panel how-card"><div class="eyebrow">06 / THE CONTROL LOOP</div><h2>Predict. Pre-clear. Recover.</h2><p>GreenWave estimates time to each signal, releases the ambulance's approach queue early, then returns capacity to cross-traffic after passage.</p><div class="steps"><div><b>01</b><span><strong>Estimate arrival</strong><small>Route distance and simulated speed yield a junction ETA.</small></span></div><div><b>02</b><span><strong>Flush the queue</strong><small>Pre-emption begins early enough for queued vehicles to move.</small></span></div><div><b>03</b><span><strong>Restore fairness</strong><small>Normal phases resume with recovery time for waiting streets.</small></span></div></div></article>
-      <article class="panel how-card integrity-card"><div class="eyebrow">MODEL & DATA INTEGRITY</div><h2>A prototype, not a control system.</h2><ul><li>Road geometry comes from OpenStreetMap-based routing.</li><li>Vehicles, traffic levels, queues, and signal states are simulated.</li><li>Candidate junctions are illustrative, not verified signal locations.</li><li>No CCTV, live ambulance GPS, hospital capacity, or real signal controller is connected.</li></ul><p class="integration-note">Provider adapters can be added later; real-world operation would require partner data, security controls, safety validation, and regulatory approval.</p></article>
+      <article class="panel how-card integrity-card"><div class="eyebrow">MODEL & DATA INTEGRITY</div><h2>A prototype, not a control system.</h2><ul><li>When configured on Vercel, Google Routes uses current traffic; reported road closures may be considered, but avoidance is not guaranteed. OSRM fallback has no live traffic or closure data.</li><li>Map-picked destinations must match a nearby mapped hospital; OSM records can be incomplete.</li><li>Vehicles, queues, signal states, and candidate junctions are simulated or illustrative.</li><li>No CCTV, live ambulance GPS, hospital capacity, or real signal controller is connected.</li></ul><p class="integration-note">Real-world operation would require verified partner data, security controls, safety validation, and regulatory approval.</p></article>
     </section>
 
     <footer><span>GREENWAVE · OPENVERSE ’26</span><span>Educational corridor simulation · © OpenStreetMap contributors</span><a href="dispatch/index.html">Open route finder ↗</a></footer>
   </main>
+    <dialog id="mapPickDialog" class="location-dialog" aria-labelledby="mapPickTitle">
+      <form method="dialog" class="location-dialog-card">
+        <span class="eyebrow">CONFIRM MAP LOCATION</span>
+        <h2 id="mapPickTitle">Set ambulance start?</h2>
+        <p id="mapPickMessage"></p>
+        <div class="location-dialog-actions">
+          <button class="secondary-button" type="submit" value="cancel">Cancel</button>
+          <button class="primary-button" type="submit" value="confirm">Confirm start</button>
+        </div>
+      </form>
+    </dialog>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script type="module" src="js/dashboard/app.js"></script>
 </body>

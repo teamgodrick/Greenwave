@@ -1,6 +1,6 @@
 import { drawSirenCamera } from "./camera.js";
 import { bearingAt, positionAt, prepareRoute } from "./geometry.js";
-import { routeBetween, searchPlaces } from "./openstreetmap.js";
+import { findMappedHospital, routeBetween, searchPlaces } from "./openstreetmap.js";
 import { createRace, getSignalStates, getWorldMetrics, requestManualGreen, stepRace } from "./simulation.js";
 import { drawTimeline, snapshot } from "./timeline.js";
 import { createMapPair } from "./map-view.js";
@@ -44,7 +44,8 @@ const state = {
   lastRender: 0,
   historyFixed: [],
   historyWave: [],
-  routeController: null
+  routeController: null,
+  hospitalLookupController: null
 };
 
 const mapPair = createMapPair(handleMapPick, handleManualSignal);
@@ -64,6 +65,9 @@ function bindControls() {
   });
   $("pickOrigin").addEventListener("click", () => chooseMapTarget("origin"));
   $("pickHospital").addEventListener("click", () => chooseMapTarget("hospital"));
+  $("mapPickDialog").addEventListener("click", event => {
+    if (event.target === event.currentTarget) event.currentTarget.close("cancel");
+  });
   $("calculateRoute").addEventListener("click", loadRoute);
   $("corridorPreset").addEventListener("change", selectPreset);
   $("trafficPreset").addEventListener("change", resetRace);
@@ -121,25 +125,35 @@ function makeSearchButton(place, kind, results) {
   detail.textContent = place.displayName;
   button.append(title, detail);
   button.addEventListener("click", () => {
-    stopRace();
-    if (kind === "origin") {
-      state.origin = place;
-      $("originSearch").value = place.displayName;
-    } else {
-      state.hospital = place;
-      $("hospitalSearch").value = place.displayName;
-    }
-    results.replaceChildren();
-    state.route = null;
-    state.race = null;
-    mapPair.setRoute(null);
-    mapPair.setLocations(state.origin, state.hospital);
-    mapPair.focus([place.lat, place.lon]);
-    updateRouteLabels();
-    setStatus("Locations set. Load the road corridor to start comparing signals.");
-    setButtonsForRoute(false);
+    applySelectedLocation(kind, place);
+    $("originResults").replaceChildren();
+    $("hospitalResults").replaceChildren();
   });
   return button;
+}
+
+function applySelectedLocation(kind, place) {
+  state.routeController?.abort();
+  state.routeController = null;
+  state.hospitalLookupController?.abort();
+  state.hospitalLookupController = null;
+  stopRace();
+  if (kind === "origin") {
+    state.origin = place;
+    $("originSearch").value = place.displayName;
+  } else {
+    state.hospital = place;
+    $("hospitalSearch").value = place.displayName;
+  }
+  clearMapPickTarget();
+  state.route = null;
+  state.race = null;
+  mapPair.setRoute(null);
+  mapPair.setLocations(state.origin, state.hospital);
+  mapPair.focus([place.lat, place.lon]);
+  updateRouteLabels();
+  setStatus("Locations set. Find the best available route estimate to continue.");
+  setButtonsForRoute(false);
 }
 
 function showSearchMessage(container, message) {
@@ -152,6 +166,9 @@ function showSearchMessage(container, message) {
 function selectPreset() {
   const preset = PRESETS[$("corridorPreset").value];
   if (!preset) return;
+  state.hospitalLookupController?.abort();
+  state.hospitalLookupController = null;
+  clearMapPickTarget();
   state.origin = preset.origin;
   state.hospital = preset.hospital;
   $("originSearch").value = preset.origin.displayName;
@@ -164,40 +181,80 @@ function selectPreset() {
 }
 
 function chooseMapTarget(target) {
+  if (state.mapPick === target) {
+    clearMapPickTarget();
+    setStatus("Map selection cancelled.");
+    return;
+  }
+  state.hospitalLookupController?.abort();
+  state.hospitalLookupController = null;
   state.mapPick = target;
-  $("pickOrigin").classList.toggle("selected", target === "origin");
-  $("pickHospital").classList.toggle("selected", target === "hospital");
+  updateMapPickButtons(target);
   setStatus(`Click either map to place the ${target === "origin" ? "incident" : "receiving hospital"}.`);
 }
 
-function handleMapPick(point) {
-  stopRace();
-  let target = state.mapPick;
-  if (!target) target = state.origin ? "hospital" : "origin";
-  const place = {
-    lat: point.lat,
-    lon: point.lng,
-    name: target === "origin" ? "Map-selected incident" : "Map-selected hospital",
-    displayName: `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`,
-    address: {}
-  };
-  if (target === "origin") {
-    state.origin = place;
-    $("originSearch").value = place.displayName;
-  } else {
-    state.hospital = place;
-    $("hospitalSearch").value = place.displayName;
+async function handleMapPick(point) {
+  const target = state.mapPick;
+  if (!target) {
+    setStatus("Choose an incident or hospital map-pick button before clicking the map.", true);
+    return;
   }
+  clearMapPickTarget();
+
+  if (target === "origin") {
+    const place = {
+      lat: point.lat,
+      lon: point.lng,
+      name: "Map-selected incident",
+      displayName: `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`,
+      address: {}
+    };
+    if (await confirmMapOrigin(place)) {
+      applySelectedLocation("origin", place);
+    } else {
+      setStatus("Incident start was not changed.");
+    }
+    return;
+  }
+
+  state.hospitalLookupController?.abort();
+  const controller = new AbortController();
+  state.hospitalLookupController = controller;
+  setStatus("Checking OpenStreetMap for a mapped hospital near that point…");
+  try {
+    const hospital = await findMappedHospital(point.lat, point.lng, controller.signal);
+    if (state.hospitalLookupController !== controller) return;
+    state.hospitalLookupController = null;
+    applySelectedLocation("hospital", hospital);
+    setStatus(`Verified mapped hospital: ${hospital.name} (${Math.round(hospital.distanceMeters)} m from the picked point).`);
+  } catch (error) {
+    if (state.hospitalLookupController !== controller) return;
+    state.hospitalLookupController = null;
+    if (error.name !== "AbortError") setStatus(error.message, true);
+  }
+}
+
+function confirmMapOrigin(place) {
+  const dialog = $("mapPickDialog");
+  $("mapPickMessage").textContent = `Set the ambulance start at ${place.displayName}? Confirm to use this map point.`;
+  return new Promise(resolve => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+    dialog.showModal();
+  });
+}
+
+function clearMapPickTarget() {
   state.mapPick = null;
-  $("pickOrigin").classList.remove("selected");
-  $("pickHospital").classList.remove("selected");
-  state.route = null;
-  state.race = null;
-  mapPair.setRoute(null);
-  mapPair.setLocations(state.origin, state.hospital);
-  updateRouteLabels();
-  setStatus("Map location set. Load corridor to calculate its road route.");
-  setButtonsForRoute(false);
+  updateMapPickButtons(null);
+}
+
+function updateMapPickButtons(target) {
+  for (const kind of ["origin", "hospital"]) {
+    const button = $(`pick${kind === "origin" ? "Origin" : "Hospital"}`);
+    const selected = target === kind;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
 }
 
 function handleManualSignal(junctionId) {
@@ -218,7 +275,7 @@ async function loadRoute() {
   state.routeController = new AbortController();
   $("calculateRoute").disabled = true;
   $("calculateRoute").textContent = "Finding road route…";
-  setStatus("Requesting a drivable route from OpenStreetMap-based routing…");
+  setStatus("Requesting a traffic-aware Google route; OSRM will be used only when Google routing is not configured.");
   try {
     const route = prepareRoute(await routeBetween(state.origin, state.hospital, state.routeController.signal));
     state.route = route;
@@ -226,7 +283,10 @@ async function loadRoute() {
     mapPair.setRoute(route);
     updateRouteLabels();
     resetRace();
-    setStatus(`${route.junctions.length} indicative signal candidates along ${(route.distance / 1000).toFixed(1)} km. Ready to race.`);
+    const routeCount = `${route.routeOptions} route option${route.routeOptions === 1 ? "" : "s"}`;
+    setStatus(route.trafficAware
+      ? `Google traffic-aware route selected from ${routeCount}. Google may account for reported road conditions, but closure avoidance is not guaranteed.`
+      : `OSRM road estimate selected from ${routeCount}. Live traffic and road closures are unavailable. ${route.fallbackReason}`);
   } catch (error) {
     if (error.name !== "AbortError") {
       state.route = null;
@@ -237,7 +297,7 @@ async function loadRoute() {
     }
   } finally {
     $("calculateRoute").disabled = false;
-    $("calculateRoute").innerHTML = 'Load corridor <b>→</b>';
+    $("calculateRoute").innerHTML = 'Find best available route <b>→</b>';
   }
 }
 
@@ -249,9 +309,14 @@ function updateRouteLabels() {
   $("fixedMapName").textContent = originCity;
   $("waveMapName").textContent = originCity;
   if (state.route) {
-    $("routeMeta").textContent = `${(state.route.distance / 1000).toFixed(1)} km · ${state.route.junctions.length} indicative signal candidates · ${formatClock(state.route.duration)} road estimate`;
+    const estimateLabel = state.route.trafficAware ? "Google traffic-aware ETA" : "OSRM road estimate";
+    $("routeMeta").textContent = `${(state.route.distance / 1000).toFixed(1)} km · ${state.route.junctions.length} indicative signal candidates · ${formatClock(state.route.duration)} ${estimateLabel}`;
+    $("routeProviderBadge").textContent = state.route.trafficAware
+      ? `Powered by Google, ©${new Date().getFullYear()} Google · TRAFFIC-AWARE · CLOSURES NOT GUARANTEED`
+      : "OSRM ESTIMATE · NO LIVE TRAFFIC / CLOSURES";
   } else {
     $("routeMeta").textContent = `${originCity} · choose any location in India or select a quick corridor`;
+    $("routeProviderBadge").textContent = "OSRM ESTIMATE · NO LIVE TRAFFIC / CLOSURES";
   }
 }
 
