@@ -5,7 +5,7 @@ const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyrigh
 const VEHICLE_COUNT = 24;
 const VEHICLE_SPEEDS = Array.from({ length: VEHICLE_COUNT }, (_, index) => 4 + ((index * 7) % 9) * 0.55);
 
-export function createMapPair(onMapPick, onSignalPick = () => {}) {
+export function createMapPair(onMapPick) {
   const fixed = createMap("mapFixed", onMapPick);
   const greenwave = createMap("mapWave", onMapPick);
   synchronize(fixed.map, greenwave.map);
@@ -63,7 +63,6 @@ export function createMapPair(onMapPick, onSignalPick = () => {}) {
             title: `${junction.label} · indicative, not a mapped signal`
           }).addTo(world.signals);
           marker.bindTooltip(`${junction.label} · simulated signal candidate`);
-          if (world.policy === "fixed") marker.on("click", () => onSignalPick(junction.id));
           world.signalMarkers.push(marker);
           world.signalStates[index] = null;
         });
@@ -171,7 +170,6 @@ function updateWorld(mapWorld, world, route) {
 function signalIsOpen(world, signal) {
   if (world.policy === "greenwave" && signal.requested) return true;
   if (world.time < signal.recoveryUntil) return false;
-  if (world.policy === "commander" && signal.manualUntil > world.time) return true;
   return ((world.time + signal.phaseOffset) % 62) < 34;
 }
 

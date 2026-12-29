@@ -15,7 +15,6 @@ No build step, package manager, backend, API key, or installation is required. O
 - **Simulation speed** changes playback speed without changing simulation time steps.
 - **Pause / Resume** freezes both simulations together.
 - **New traffic** changes the deterministic seed and regenerates both traffic worlds.
-- **Commander Mode** allows signal switching by clicking junctions on the left map.
 
 ## How the prototype works
 

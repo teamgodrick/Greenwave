@@ -12,11 +12,10 @@ const TRAFFIC = {
   rush: { arrivalRate: 0.043, initialQueue: 9 }
 };
 
-export function createRace(route, { traffic = "rush", weather = "clear", seed = 41, commanderMode = false } = {}) {
+export function createRace(route, { traffic = "rush", weather = "clear", seed = 41 } = {}) {
   const profile = makeTrafficProfile(route.junctions, traffic, seed);
   const speed = 11.1 * (weather === "monsoon" ? 0.72 : 1);
   const fixed = makeWorld("fixed", profile, speed);
-  if (commanderMode) fixed.policy = "commander";
   return {
     route,
     traffic,
@@ -53,17 +52,16 @@ function makeWorld(policy, profile, speed) {
     stops: 0,
     crossWaitSum: 0,
     crossVehicles: profile.reduce((sum, item) => sum + item.crossQueue, 0),
-    junctions: profile.map(signal => ({ ...signal, serviceCarry: 0, crossServiceCarry: 0, stopped: false, requested: false, cleared: false, recoveryUntil: 0, manualUntil: 0 })),
+    junctions: profile.map(signal => ({ ...signal, serviceCarry: 0, crossServiceCarry: 0, stopped: false, requested: false, cleared: false, recoveryUntil: 0 })),
     random: randomFrom(9031),
     completed: false,
     events: []
   };
 }
 
-export function stepRace(race, seconds, commanderMode = false) {
+export function stepRace(race, seconds) {
   stepWorld(race, race.fixed, seconds, false);
   stepWorld(race, race.greenwave, seconds, true);
-  if (commanderMode && race.fixed.policy !== "commander") race.fixed.policy = "commander";
 }
 
 function stepWorld(race, world, seconds, predictive) {
@@ -123,7 +121,7 @@ function updateQueues(world, signal, seconds, arrivalRate) {
     world.crossVehicles += 1;
   }
 
-  const green = signalIsGreen(world, signal, world.policy === "greenwave" || world.policy === "commander");
+  const green = signalIsGreen(world, signal, world.policy === "greenwave");
   if (green && signal.queue > 0) {
     signal.serviceCarry += seconds;
     while (signal.serviceCarry >= VEHICLE_HEADWAY && signal.queue > 0) {
@@ -157,18 +155,9 @@ function requestPreemption(world, signal) {
 }
 
 function signalIsGreen(world, signal, predictive) {
-  if (world.policy === "commander" && signal.manualUntil > world.time) return true;
   if (predictive && signal.requested) return true;
   if (world.time < signal.recoveryUntil) return false;
   return ((world.time + signal.phaseOffset) % SIGNAL_CYCLE) < BASE_GREEN;
-}
-
-export function requestManualGreen(world, junctionId) {
-  const signal = world.junctions.find(item => item.id === junctionId);
-  if (!signal) return false;
-  signal.manualUntil = world.time + 14;
-  pushEvent(world, `Manual commander: ${signal.label} requested green for 14s.`);
-  return true;
 }
 
 export function getWorldMetrics(world) {

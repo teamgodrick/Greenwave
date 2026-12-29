@@ -21,7 +21,6 @@
       <a class="active" href="#simulator">Simulator</a>
       <a href="#how-it-works">How it works</a>
       <a href="#benchmark">Benchmark</a>
-      <a href="dispatch/index.html">Route finder ↗</a>
     </nav>
     <p class="top-note"><i></i> Same road. Same traffic. Different signal control.</p>
   </header>
@@ -66,11 +65,6 @@
         </label>
       </div>
       <div class="setup-bottom">
-        <div class="opponent-picker" role="group" aria-label="Opponent mode">
-          <span>RACE MODE</span>
-          <button type="button" class="selected" data-mode="fixed">GreenWave vs. fixed timers</button>
-          <button type="button" data-mode="commander">You vs. GreenWave</button>
-        </div>
         <div class="setup-note"><span class="status-pip"></span><span id="routeStatus" role="status" aria-live="polite" aria-atomic="true">Loading default corridor…</span></div>
         <button id="calculateRoute" class="primary-button" type="button" disabled>Find best available route <b>→</b></button>
       </div>
@@ -125,12 +119,34 @@
       <div class="benchmark-actions"><button id="repeatBenchmark" class="secondary-button" type="button" disabled>↻ Run another traffic seed</button><span id="benchmarkNote">Results will appear after the ambulance reaches the hospital.</span></div>
     </section>
 
+    <dialog id="comparisonDialog" class="comparison-dialog" aria-labelledby="comparisonTitle">
+      <div class="comparison-dialog-card">
+        <div class="comparison-dialog-heading">
+          <div><span class="eyebrow">RACE COMPLETE</span><h2 id="comparisonTitle">Both simulated ambulances reached the hospital</h2></div>
+          <button id="closeComparison" class="secondary-button comparison-close" type="button" aria-label="Close comparison">×</button>
+        </div>
+        <p class="comparison-intro">Here’s the result from this simulated run. It is an estimate, not a real-world measurement.</p>
+        <div class="benchmark-table-wrap comparison-table-wrap">
+          <table class="benchmark-table"><thead><tr><th>Measure</th><th>Fixed timers</th><th>GreenWave</th><th>Difference</th></tr></thead><tbody>
+            <tr><th scope="row">Journey time</th><td id="dialogFixedTime">—</td><td id="dialogWaveTime">—</td><td id="dialogTimeDelta">—</td></tr>
+            <tr><th scope="row">Stops on route</th><td id="dialogFixedStops">—</td><td id="dialogWaveStops">—</td><td id="dialogStopDelta">—</td></tr>
+            <tr><th scope="row">Ambulance standing time</th><td id="dialogFixedWait">—</td><td id="dialogWaveWait">—</td><td id="dialogWaitDelta">—</td></tr>
+            <tr><th scope="row">Cross-street wait / vehicle</th><td id="dialogFixedCross">—</td><td id="dialogWaveCross">—</td><td id="dialogCrossDelta">—</td></tr>
+          </tbody></table>
+        </div>
+        <div class="comparison-dialog-actions">
+          <button id="closeComparisonFooter" class="secondary-button" type="button">Close</button>
+          <button id="dialogRepeatBenchmark" class="primary-button" type="button">↻ Run another traffic seed</button>
+        </div>
+      </div>
+    </dialog>
+
     <section id="how-it-works" class="how-grid">
       <article class="panel how-card"><div class="eyebrow">06 / THE CONTROL LOOP</div><h2>Predict. Pre-clear. Recover.</h2><p>GreenWave estimates time to each signal, releases the ambulance's approach queue early, then returns capacity to cross-traffic after passage.</p><div class="steps"><div><b>01</b><span><strong>Estimate arrival</strong><small>Route distance and simulated speed yield a junction ETA.</small></span></div><div><b>02</b><span><strong>Flush the queue</strong><small>Pre-emption begins early enough for queued vehicles to move.</small></span></div><div><b>03</b><span><strong>Restore fairness</strong><small>Normal phases resume with recovery time for waiting streets.</small></span></div></div></article>
       <article class="panel how-card integrity-card"><div class="eyebrow">MODEL & DATA INTEGRITY</div><h2>A prototype, not a control system.</h2><ul><li>When configured on Vercel, Google Routes uses current traffic; reported road closures may be considered, but avoidance is not guaranteed. OSRM fallback has no live traffic or closure data.</li><li>Map-picked destinations must match a nearby mapped hospital; OSM records can be incomplete.</li><li>Vehicles, queues, signal states, and candidate junctions are simulated or illustrative.</li><li>No CCTV, live ambulance GPS, hospital capacity, or real signal controller is connected.</li></ul><p class="integration-note">Real-world operation would require verified partner data, security controls, safety validation, and regulatory approval.</p></article>
     </section>
 
-    <footer><span>GREENWAVE · OPENVERSE ’26</span><span>Educational corridor simulation · © OpenStreetMap contributors</span><a href="dispatch/index.html">Open route finder ↗</a></footer>
+    <footer><span>GREENWAVE · OPENVERSE ’26</span><span>Educational corridor simulation · © OpenStreetMap contributors</span></footer>
   </main>
     <dialog id="mapPickDialog" class="location-dialog" aria-labelledby="mapPickTitle">
       <form method="dialog" class="location-dialog-card">

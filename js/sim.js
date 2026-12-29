@@ -80,7 +80,7 @@ function updateSignal(sim, j, dt) {
     j.state = "green"; j.timer = 0; j.phase = otherAxis(j.phase);
   } else if (j.state === "green") {
     if (j.hold) { if (j.phase !== j.hold) switchSignal(j); }
-    else if (sim.mode !== "commander" && j.timer >= sim.greenTime + j.extra) {
+    else if (j.timer >= sim.greenTime + j.extra) {
       j.extra = 0; switchSignal(j);
     }
   }

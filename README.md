@@ -14,7 +14,7 @@ Serve the repository root with VS Code Live Server, `python -m http.server`, or 
 - Compare two synchronized road maps with identical starting traffic and separate signal policies.
 - Watch simulated traffic and ambulance movement in the maps and in the full-route overhead projection.
 - Inspect the journey/signal time-space diagrams, stops, standing time, cross-traffic wait, and GreenWave decision feed.
-- Select traffic and weather scenarios, change simulation speed, or use Commander Mode to request signal priority manually.
+- Select traffic and weather scenarios, change simulation speed, and view the automatic comparison when both simulated ambulances arrive.
 
 ## Pages and modules
 

@@ -20,7 +20,7 @@ a{color:inherit}
 .top-note i,.eyebrow-dot,.status-pip,.red-pip,.green-pip{width:7px;height:7px;display:inline-block;border-radius:50%;background:var(--green);box-shadow:0 0 11px #29d69b77;margin-right:8px}
 .page-shell{width:min(1500px,calc(100% - 48px));margin:0 auto}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:39px 4px 27px}
-.eyebrow,.control-field>label,.control-field>label:first-child,.opponent-picker>span,.speed-picker>span,.model-note,.world-kicker,.camera-label,.policy-tag,.section-title>span,.side-label,.chart-head span,.simulation-badge,.metric-footnote,footer{font-family:var(--mono);letter-spacing:.08em}
+.eyebrow,.control-field>label,.control-field>label:first-child,.speed-picker>span,.model-note,.world-kicker,.camera-label,.policy-tag,.section-title>span,.side-label,.chart-head span,.simulation-badge,.metric-footnote,footer{font-family:var(--mono);letter-spacing:.08em}
 .eyebrow{font-size:9px;color:var(--green);margin-bottom:11px}
 .eyebrow-dot{width:6px;height:6px}
 .hero h1{font-size:clamp(34px,4.4vw,55px);line-height:1.04;letter-spacing:-2.7px;margin:0}
@@ -53,8 +53,9 @@ a{color:inherit}
 .search-result:hover{border-color:var(--green)}
 .search-result small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
 .search-message{padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:#101d30;color:var(--soft);font-size:10px}
-.location-dialog{width:min(440px,calc(100% - 32px));padding:0;border:1px solid #39536e;border-radius:12px;background:#101d30;color:var(--text);box-shadow:0 24px 80px #000b}
-.location-dialog::backdrop{background:#030813c9;backdrop-filter:blur(4px)}
+.location-dialog,.comparison-dialog{padding:0;border:1px solid #39536e;border-radius:12px;background:#101d30;color:var(--text);box-shadow:0 24px 80px #000b}
+.location-dialog{width:min(440px,calc(100% - 32px))}
+.location-dialog::backdrop,.comparison-dialog::backdrop{background:#030813c9;backdrop-filter:blur(4px)}
 .location-dialog-card{padding:22px}
 .location-dialog-card .eyebrow{margin-bottom:8px}
 .location-dialog-card h2{margin:0 0 8px;font-size:19px}
@@ -62,10 +63,10 @@ a{color:inherit}
 .location-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .location-dialog-actions button{min-height:36px}
 .setup-bottom{display:flex;align-items:center;gap:16px;border-top:1px solid #26354d;margin-top:12px;padding-top:12px}
-.opponent-picker,.speed-picker{display:flex;align-items:center;gap:4px}
-.opponent-picker>span,.speed-picker>span{font-size:8px;color:var(--muted);margin-right:5px}
-.opponent-picker button,.speed-picker button{border:1px solid transparent;background:transparent;border-radius:6px;padding:7px 9px;color:var(--soft);font-size:10px}
-.opponent-picker button.selected,.speed-picker button.selected{border-color:#3a536f;background:#1a2b43;color:white}
+.speed-picker{display:flex;align-items:center;gap:4px}
+.speed-picker>span{font-size:8px;color:var(--muted);margin-right:5px}
+.speed-picker button{border:1px solid transparent;background:transparent;border-radius:6px;padding:7px 9px;color:var(--soft);font-size:10px}
+.speed-picker button.selected{border-color:#3a536f;background:#1a2b43;color:white}
 .setup-note{display:flex;align-items:center;gap:3px;color:var(--soft);font-size:10px;min-width:0;margin-left:auto}
 .setup-note .status-pip{flex:none;width:6px;height:6px}
 .setup-note.error{color:#ffabb2}
@@ -160,6 +161,17 @@ a{color:inherit}
 .benchmark-actions{display:flex;align-items:center;gap:12px;margin-top:12px}
 .benchmark-actions .secondary-button{min-height:31px;font-size:9px}
 .benchmark-actions span{font-size:9px;color:var(--muted)}
+.comparison-dialog{width:min(760px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto}
+.comparison-dialog-card{padding:22px}
+.comparison-dialog-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.comparison-dialog-heading .eyebrow{color:var(--green)}
+.comparison-dialog-heading h2{margin:6px 0 0;font-size:clamp(18px,3vw,25px);letter-spacing:-.6px}
+.comparison-close{min-width:36px;padding:0;font-size:20px}
+.comparison-intro{margin:10px 0 0;color:var(--soft);font-size:11px;line-height:1.6}
+.comparison-table-wrap{margin-top:10px}
+.comparison-table-wrap .benchmark-table{min-width:0}
+.comparison-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+.comparison-dialog-actions button{min-height:36px}
 .how-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin:14px 0 22px}
 .how-card{padding:17px 18px}
 .how-card h2{font-size:17px;letter-spacing:-.5px;margin:0 0 9px}
@@ -196,7 +208,7 @@ footer a:hover{color:var(--green)}
 .vehicle-marker.ambulance::after{content:"✚";left:5px;right:5px;top:9px;height:auto;background:none;color:#df354b;font-size:10px;text-align:center}
 .leaflet-tooltip{background:#111e31;color:#e9f2ff;border:1px solid #344761;font-size:9px}
 .leaflet-tooltip::before{border-top-color:#344761}
-.primary-button:focus-visible,.secondary-button:focus-visible,.opponent-picker button:focus-visible,.speed-picker button:focus-visible,.search-button:focus-visible,.map-pick:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.primary-button:focus-visible,.secondary-button:focus-visible,.speed-picker button:focus-visible,.search-button:focus-visible,.map-pick:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
 @media(max-width:1120px){
   .topbar{gap:20px}.top-note{display:none}.setup-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -228,7 +240,6 @@ footer a:hover{color:var(--green)}
   .setup-grid{grid-template-columns:1fr;gap:12px}
   .preset-field,.location-field{grid-column:auto}
   .setup-bottom{align-items:stretch;flex-direction:column;gap:10px}
-  .opponent-picker{flex-wrap:wrap}.opponent-picker>span{width:100%}
   .setup-note{margin:0}
   .primary-button{width:100%}
   .race-overview{grid-template-columns:1fr auto 1fr;gap:6px;padding:16px 2px 12px}
@@ -256,6 +267,9 @@ footer a:hover{color:var(--green)}
   .benchmark{padding:13px 10px}
   .benchmark-table{min-width:470px}
   .benchmark-actions{align-items:flex-start;flex-direction:column}
+  .comparison-dialog-card{padding:15px 12px}
+  .comparison-dialog-actions{align-items:stretch;flex-direction:column-reverse}
+  .comparison-dialog-actions button{width:100%}
   .steps{grid-template-columns:1fr}
   footer{align-items:flex-start;flex-direction:column}
 }

@@ -1,7 +1,7 @@
 import { drawSirenCamera } from "./camera.js";
 import { bearingAt, positionAt, prepareRoute } from "./geometry.js";
 import { findMappedHospital, routeBetween, searchPlaces } from "./openstreetmap.js";
-import { createRace, getSignalStates, getWorldMetrics, requestManualGreen, stepRace } from "./simulation.js";
+import { createRace, getWorldMetrics, stepRace } from "./simulation.js";
 import { drawTimeline, snapshot } from "./timeline.js";
 import { createMapPair } from "./map-view.js";
 
@@ -31,7 +31,6 @@ const state = {
   race: null,
   seed: 41,
   speed: 8,
-  mode: "fixed",
   mapPick: null,
   cameraVisible: true,
   running: false,
@@ -48,7 +47,7 @@ const state = {
   hospitalLookupController: null
 };
 
-const mapPair = createMapPair(handleMapPick, handleManualSignal);
+const mapPair = createMapPair(handleMapPick);
 mapPair.setLocations(state.origin, state.hospital);
 bindControls();
 setStatus("Loading the Bengaluru demo corridor…");
@@ -80,22 +79,17 @@ function bindControls() {
     resetRace();
   });
   $("repeatBenchmark").addEventListener("click", () => {
-    state.seed += 17;
-    resetRace();
-    startRace();
+    runAnotherTrafficSeed();
   });
+  $("dialogRepeatBenchmark").addEventListener("click", runAnotherTrafficSeed);
+  $("closeComparison").addEventListener("click", () => $("comparisonDialog").close());
+  $("closeComparisonFooter").addEventListener("click", () => $("comparisonDialog").close());
   $("sirenCamToggle").addEventListener("change", event => {
     state.cameraVisible = event.target.checked;
     document.querySelectorAll(".siren-cam,.camera-label").forEach(element => {
       element.hidden = !state.cameraVisible;
     });
   });
-  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
-    state.mode = button.dataset.mode;
-    document.querySelectorAll("[data-mode]").forEach(option => option.classList.toggle("selected", option === button));
-    updateModeLabels();
-    resetRace();
-  }));
   document.querySelectorAll("[data-speed]").forEach(button => button.addEventListener("click", () => {
     state.speed = Number(button.dataset.speed);
     document.querySelectorAll("[data-speed]").forEach(option => option.classList.toggle("selected", option === button));
@@ -257,14 +251,6 @@ function updateMapPickButtons(target) {
   }
 }
 
-function handleManualSignal(junctionId) {
-  if (state.mode !== "commander" || !state.race || state.race.fixed.completed) return;
-  if (requestManualGreen(state.race.fixed, junctionId)) {
-    renderFeed();
-    mapPair.update(state.race);
-  }
-}
-
 async function loadRoute() {
   if (!state.origin || !state.hospital) {
     setStatus("Choose an incident location and a receiving hospital first.", true);
@@ -331,8 +317,7 @@ function resetRace() {
   state.race = createRace(state.route, {
     traffic: $("trafficPreset").value,
     weather: $("weatherPreset").value,
-    seed: state.seed,
-    commanderMode: state.mode === "commander"
+    seed: state.seed
   });
   state.historyFixed = [];
   state.historyWave = [];
@@ -347,7 +332,7 @@ function resetRace() {
   mapPair.update(state.race);
   render();
   updateBenchmark();
-  setStatus(state.mode === "commander" ? "Commander mode ready. Click a signal on the left map to request green." : "Corridor ready. Launch the race to compare both signal policies.");
+  setStatus("Corridor ready. Launch the race to compare both signal policies.");
   setButtonsForRoute(true);
   $("launchRace").disabled = false;
   $("repeatBenchmark").disabled = true;
@@ -386,6 +371,7 @@ function stopRace() {
   if (state.rafId) cancelAnimationFrame(state.rafId);
   state.rafId = 0;
   $("pauseRace").textContent = "Ⅱ Pause";
+  if ($("comparisonDialog").open) $("comparisonDialog").close();
 }
 
 function frame(timestamp) {
@@ -399,7 +385,7 @@ function frame(timestamp) {
   state.accumulator += elapsed;
 
   while (state.accumulator >= 0.1) {
-    stepRace(state.race, 0.1, state.mode === "commander");
+    stepRace(state.race, 0.1);
     state.simulatedSeconds += 0.1;
     state.accumulator -= 0.1;
     if (state.simulatedSeconds - state.lastSnapshot >= 1) {
@@ -439,6 +425,13 @@ function finishRace() {
   setStatus(saved >= 0
     ? `Race complete. GreenWave arrived ${formatClock(saved)} sooner in this simulation.`
     : `Race complete. Fixed timers arrived ${formatClock(Math.abs(saved))} sooner in this simulation.`);
+  $("comparisonDialog").showModal();
+}
+
+function runAnotherTrafficSeed() {
+  state.seed += 17;
+  resetRace();
+  startRace();
 }
 
 function render() {
@@ -496,18 +489,24 @@ function updateBenchmark() {
   const stopDelta = fixed.stops - wave.stops;
   const waitDelta = fixed.standingTime - wave.standingTime;
   const crossDelta = fixed.averageCrossWait - wave.averageCrossWait;
-  $("tableFixedTime").textContent = fixed.completed ? formatClock(fixed.time) : "In progress";
-  $("tableWaveTime").textContent = wave.completed ? formatClock(wave.time) : "In progress";
-  $("tableTimeDelta").textContent = fixed.completed && wave.completed ? `${timeDelta >= 0 ? "+" : "−"}${formatClock(Math.abs(timeDelta))}` : "—";
-  $("tableFixedStops").textContent = String(fixed.stops);
-  $("tableWaveStops").textContent = String(wave.stops);
-  $("tableStopDelta").textContent = `${stopDelta >= 0 ? "+" : "−"}${Math.abs(stopDelta)}`;
-  $("tableFixedWait").textContent = formatClock(fixed.standingTime);
-  $("tableWaveWait").textContent = formatClock(wave.standingTime);
-  $("tableWaitDelta").textContent = `${waitDelta >= 0 ? "+" : "−"}${formatClock(Math.abs(waitDelta))}`;
-  $("tableFixedCross").textContent = `${fixed.averageCrossWait.toFixed(1)} s`;
-  $("tableWaveCross").textContent = `${wave.averageCrossWait.toFixed(1)} s`;
-  $("tableCrossDelta").textContent = `${crossDelta >= 0 ? "+" : "−"}${Math.abs(crossDelta).toFixed(1)} s`;
+  const values = {
+    FixedTime: fixed.completed ? formatClock(fixed.time) : "In progress",
+    WaveTime: wave.completed ? formatClock(wave.time) : "In progress",
+    TimeDelta: fixed.completed && wave.completed ? `${timeDelta >= 0 ? "+" : "−"}${formatClock(Math.abs(timeDelta))}` : "—",
+    FixedStops: String(fixed.stops),
+    WaveStops: String(wave.stops),
+    StopDelta: `${stopDelta >= 0 ? "+" : "−"}${Math.abs(stopDelta)}`,
+    FixedWait: formatClock(fixed.standingTime),
+    WaveWait: formatClock(wave.standingTime),
+    WaitDelta: `${waitDelta >= 0 ? "+" : "−"}${formatClock(Math.abs(waitDelta))}`,
+    FixedCross: `${fixed.averageCrossWait.toFixed(1)} s`,
+    WaveCross: `${wave.averageCrossWait.toFixed(1)} s`,
+    CrossDelta: `${crossDelta >= 0 ? "+" : "−"}${Math.abs(crossDelta).toFixed(1)} s`
+  };
+  for (const [key, value] of Object.entries(values)) {
+    $(`table${key}`).textContent = value;
+    $(`dialog${key}`).textContent = value;
+  }
   $("benchmarkNote").textContent = fixed.completed && wave.completed
     ? "This is one seeded simulation run. Change traffic or generate a new seed to compare again."
     : "Results will appear after both simulated ambulances reach the hospital.";
@@ -519,16 +518,6 @@ function setButtonsForRoute(ready) {
   $("resetRace").disabled = !ready;
   $("newTraffic").disabled = !ready;
   $("repeatBenchmark").disabled = !ready;
-}
-
-function updateModeLabels() {
-  const commander = state.mode === "commander";
-  document.querySelector(".fixed-world h3").textContent = commander ? "Your signal control" : "Fixed timers";
-  document.querySelector(".fixed-tag").textContent = commander ? "MANUAL COMMANDER" : "BASELINE";
-  document.querySelector(".race-overview .overview-side:first-child .side-label").innerHTML = commander
-    ? '<i class="red-pip"></i> YOUR CONTROL'
-    : '<i class="red-pip"></i> FIXED TIMERS';
-  document.querySelector(".fixed-world .world-kicker").textContent = commander ? "CONTROL GROUP A · YOU" : "CONTROL GROUP A";
 }
 
 function setStatus(message, isError = false) {

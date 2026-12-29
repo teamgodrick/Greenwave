@@ -4,15 +4,15 @@ function el(id){return document.getElementById(id);}
 function reset(){
   if(rafId)cancelAnimationFrame(rafId);
   rafId=0;
-  var preset=el("preset").value,green=Math.max(10,Math.min(90,Number(el("green").value)||45)),mode=el("commander").checked?"commander":"fixed";
-  el("green").value=green;fixed=makeSim(preset,seed,green,mode);smart=makeSim(preset,seed,green,"greenwave");
+  var preset=el("preset").value,green=Math.max(10,Math.min(90,Number(el("green").value)||45));
+  el("green").value=green;fixed=makeSim(preset,seed,green,"fixed");smart=makeSim(preset,seed,green,"greenwave");
   running=false;paused=false;accumulator=0;el("pause").disabled=true;el("pause").textContent="Ⅱ Pause";
-  el("leftName")&&(el("leftName").textContent=mode==="commander"?"Commander mode":"Fixed timers");
+  el("leftName")&&(el("leftName").textContent="Fixed timers");
   el("resultTitle").textContent="Ready when you are.";
-  el("result").textContent=mode==="commander"?"Commander Mode is active. Click a junction on the left map to request a signal change.":"Launch the race to compare conventional fixed timing with predictive pre-emption.";
+  el("result").textContent="Launch the race to compare conventional fixed timing with predictive pre-emption.";
   el("raceStatus").className="race-status";el("raceStatus").innerHTML='<span class="status-dot"></span> READY TO SIMULATE';
-  el("mapHint").textContent=mode==="commander"?"C = crash location · H = destination hospital · Click a junction on the left map to switch its signal.":"C = crash location · H = destination hospital · Green route = computed ambulance path";
-  el("left").style.cursor=mode==="commander"?"crosshair":"default";
+  el("mapHint").textContent="C = crash location · H = destination hospital · Green route = computed ambulance path";
+  el("left").style.cursor="default";
   show();
 }
 function show(){
@@ -38,10 +38,9 @@ function frame(now){
 }
 function start(){reset();running=true;paused=false;last=0;el("pause").disabled=false;el("raceStatus").className="race-status running";el("raceStatus").innerHTML='<span class="status-dot"></span> SIMULATION LIVE';el("resultTitle").textContent="Race in progress";el("result").textContent="Both corridors are running identical seeded traffic. GreenWave is calculating and pre-clearing the route.";rafId=requestAnimationFrame(frame);}
 el("start").onclick=start;
-el("demo").onclick=function(){el("preset").value="rush";el("speed").value="4";el("commander").checked=false;seed=7;start();};
+el("demo").onclick=function(){el("preset").value="rush";el("speed").value="4";seed=7;start();};
 el("again").onclick=function(){seed=(seed+13)%2147483646;reset();};
 el("pause").onclick=function(){if(!running)return;paused=!paused;el("pause").textContent=paused?"▶ Resume":"Ⅱ Pause";el("raceStatus").innerHTML=paused?'<span class="status-dot"></span> PAUSED':'<span class="status-dot"></span> SIMULATION LIVE';if(!paused&&!rafId){last=0;rafId=requestAnimationFrame(frame);}};
-el("preset").onchange=reset;el("green").onchange=reset;el("commander").onchange=reset;
-el("left").onclick=function(event){if(fixed.mode!=="commander")return;var box=el("left").getBoundingClientRect(),x=(event.clientX-box.left)*600/box.width,y=(event.clientY-box.top)*360/box.height;for(var i=0;i<fixed.junctions.length;i++){var p=place(i);if(Math.abs(x-p.x)<25&&Math.abs(y-p.y)<25){switchSignal(fixed.junctions[i]);break;}}};
+el("preset").onchange=reset;el("green").onchange=reset;
 reset();
 if(new URLSearchParams(location.search).get("demo")==="1")el("demo").click();
